@@ -4,8 +4,10 @@ type TokenRates = {
   input: number;
   output: number;
   cacheRead: number;
-  cacheWrite30m: number;
-  cacheWrite12h: number;
+  cacheWrite30m?: number;
+  cacheWrite12h?: number;
+  cacheWrite5m?: number;
+  cacheWrite1h?: number;
 };
 
 export type ModelPricing = {
@@ -13,14 +15,14 @@ export type ModelPricing = {
   id: string;
   label: string;
   size: "flagship" | "mid" | "small";
-  longContextAbove: number;
+  longContextAbove?: number;
   standard: {
     short: TokenRates;
-    long: TokenRates;
+    long?: TokenRates;
   };
   batch: {
     short: TokenRates;
-    long: TokenRates;
+    long?: TokenRates;
   };
   sourceUrl: string;
   checkedOn: string;
@@ -38,6 +40,22 @@ function rates(
 
 const sourceUrl = "https://developers.openai.com/api/docs/pricing";
 const checkedOn = "2026-12-17";
+function claudeRates(
+  input: number,
+  output: number,
+  cacheRead: number,
+): TokenRates {
+  return {
+    input,
+    output,
+    cacheRead,
+    cacheWrite5m: input * 1.25,
+    cacheWrite1h: input * 2,
+  };
+}
+
+const claudeSourceUrl =
+  "https://platform.claude.com/docs/en/about-claude/pricing";
 
 export const modelPricing: ModelPricing[] = [
   {
@@ -89,6 +107,53 @@ export const modelPricing: ModelPricing[] = [
       long: rates(0.1, 0.375, 0.01, 0.125, 0.25),
     },
     sourceUrl,
+    checkedOn,
+  },
+    {
+    provider: "anthropic",
+    id: "claude-fable-5-2",
+    label: "Claude Fable 5.2",
+    size: "flagship",
+    standard: { short: claudeRates(8, 40, 0.2) },
+    batch: { short: claudeRates(4, 20, 0.1) },
+    sourceUrl: claudeSourceUrl,
+    checkedOn,
+  },
+  {
+    provider: "anthropic",
+    id: "claude-opus-5-5",
+    label: "Claude Opus 5.5",
+    size: "flagship",
+    standard: { short: claudeRates(4, 20, 0.2) },
+    batch: { short: claudeRates(2, 10, 0.1) },
+    sourceUrl: claudeSourceUrl,
+    checkedOn,
+  },
+  {
+    provider: "anthropic",
+    id: "claude-sonnet-5-5",
+    label: "Claude Sonnet 5.5",
+    size: "mid",
+    standard: { short: claudeRates(2, 10, 0.1) },
+    batch: { short: claudeRates(1, 5, 0.05) },
+    sourceUrl: claudeSourceUrl,
+    checkedOn,
+  },
+  {
+    provider: "anthropic",
+    id: "claude-haiku-5-5",
+    label: "Claude Haiku 5.5",
+    size: "small",
+    longContextAbove: 100_000,
+    standard: {
+      short: claudeRates(0.1, 0.5, 0.01),
+      long: claudeRates(0.5, 2.5, 0.05),
+    },
+    batch: {
+      short: claudeRates(0.05, 0.25, 0.005),
+      long: claudeRates(0.25, 1.25, 0.025),
+    },
+    sourceUrl: claudeSourceUrl,
     checkedOn,
   },
 ];

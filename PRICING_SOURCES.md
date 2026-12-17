@@ -20,3 +20,18 @@ official source.
 
 The catalogue uses global API pricing. Regional processing and
 other service tiers can incur different charges.
+## Anthropic
+
+Official source https://platform.claude.com/docs/en/about-claude/pricing
+
+Checked 2026-12-17. Global Claude API prices in USD per 1M tokens.
+
+| Model | Input | Output | Cache read | 5m write | 1h write |
+|---|---:|---:|---:|---:|---:|
+| Fable 5.2 | $8 | $40 | $0.20 | $10 | $16 |
+| Opus 5.5 | $4 | $20 | $0.20 | $5 | $8 |
+| Sonnet 5.5 | $2 | $10 | $0.10 | $2.50 | $4 |
+| Haiku 5.5, up to 100k input | $0.10 | $0.50 | $0.01 | $0.125 | $0.20 |
+| Haiku 5.5, over 100k input | $0.50 | $2.50 | $0.05 | $0.625 | $1 |
+
+Batch processing reduces these token rates by 50%.

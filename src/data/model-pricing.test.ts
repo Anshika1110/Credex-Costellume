@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { modelPricing } from "./model-pricing";
+import { modelPricing, type ModelPricing } from "./model-pricing";
 
 describe("model pricing catalogue", () => {
   it("has unique model IDs", () => {
@@ -27,6 +27,8 @@ describe("model pricing catalogue", () => {
       ];
 
       for (const rates of rateSets) {
+        if (!rates) continue;
+
         for (const value of Object.values(rates)) {
           expect(Number.isFinite(value) && value >= 0).toBe(true);
         }
@@ -35,9 +37,13 @@ describe("model pricing catalogue", () => {
   });
 
   it("records the official pricing source and check date", () => {
+    const sources: Partial<Record<ModelPricing["provider"], string>> = {
+      openai: "https://developers.openai.com/api/docs/pricing",
+      anthropic: "https://platform.claude.com/docs/en/about-claude/pricing",
+    };
+
     for (const model of modelPricing) {
-      expect(model.sourceUrl)
-        .toBe("https://developers.openai.com/api/docs/pricing");
+      expect(model.sourceUrl).toBe(sources[model.provider]);
       expect(model.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
@@ -50,6 +56,20 @@ describe("model pricing catalogue", () => {
     expect(astra?.standard.short.input).toBe(8);
     expect(astra?.standard.short.output).toBe(40);
     expect(astra?.batch.short.input).toBe(4);
-    expect(astra?.standard.long.output).toBe(60);
+    expect(astra?.standard.long?.output).toBe(60);
+  });
+
+  it("records Claude Haiku's long-prompt pricing", () => {
+    const haiku = modelPricing.find(
+      (model) => model.id === "claude-haiku-5-5",
+    );
+
+    expect(haiku?.longContextAbove).toBe(100_000);
+    expect(haiku?.standard.long?.input).toBe(0.5);
+    expect(haiku?.batch.long?.output).toBe(1.25);
+    expect(haiku?.standard.short.cacheWrite5m).toBe(0.125);
+    expect(haiku?.sourceUrl).toBe(
+      "https://platform.claude.com/docs/en/about-claude/pricing",
+    );
   });
 });
