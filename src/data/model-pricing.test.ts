@@ -22,15 +22,20 @@ describe("model pricing catalogue", () => {
       const rateSets = [
         model.standard.short,
         model.standard.long,
-        model.batch.short,
-        model.batch.long,
+        model.batch?.short,
+        model.batch?.long,
+        model.offPeak?.short,
       ];
 
       for (const rates of rateSets) {
         if (!rates) continue;
 
         for (const value of Object.values(rates)) {
-          expect(Number.isFinite(value) && value >= 0).toBe(true);
+          expect(
+            typeof value === "number" &&
+            Number.isFinite(value) &&
+            value >= 0,
+          ).toBe(true);
         }
       }
     }
@@ -41,6 +46,9 @@ describe("model pricing catalogue", () => {
       openai: "https://developers.openai.com/api/docs/pricing",
       anthropic: "https://platform.claude.com/docs/en/about-claude/pricing",
       google: "https://ai.google.dev/gemini-api/docs/pricing",
+      mistral: "https://docs.mistral.ai/inference/pricing",
+      deepseek: "https://api-docs.deepseek.com/quick_start/pricing/",
+      groq: "https://console.groq.com/docs/models",
     };
 
     for (const model of modelPricing) {
@@ -56,7 +64,7 @@ describe("model pricing catalogue", () => {
 
     expect(astra?.standard.short.input).toBe(8);
     expect(astra?.standard.short.output).toBe(40);
-    expect(astra?.batch.short.input).toBe(4);
+    expect(astra?.batch?.short.input).toBe(4);
     expect(astra?.standard.long?.output).toBe(60);
   });
 
@@ -67,20 +75,42 @@ describe("model pricing catalogue", () => {
 
     expect(haiku?.longContextAbove).toBe(100_000);
     expect(haiku?.standard.long?.input).toBe(0.5);
-    expect(haiku?.batch.long?.output).toBe(1.25);
+    expect(haiku?.batch?.long?.output).toBe(1.25);
     expect(haiku?.standard.short.cacheWrite5m).toBe(0.125);
     expect(haiku?.sourceUrl).toBe(
       "https://platform.claude.com/docs/en/about-claude/pricing",
     );
   });
-    it("records Gemini Flash pricing and storage fees", () => {
+
+  it("records Gemini Flash pricing and storage fees", () => {
     const flash = modelPricing.find(
       (model) => model.id === "gemini-3.8-flash",
     );
 
     expect(flash?.standard.short.input).toBe(0.75);
-    expect(flash?.batch.short.output).toBe(1.875);
+    expect(flash?.batch?.short.output).toBe(1.875);
     expect(flash?.cacheStoragePerMillionTokenHour).toBe(0.5);
     expect(flash?.pricingReviewBy).toBe("2026-12-31");
+  });
+
+  it("records DeepSeek peak and off-peak prices", () => {
+    const flash = modelPricing.find(
+      (model) => model.id === "deepseek-flash",
+    );
+
+    expect(flash?.standard.short.input).toBe(0.3);
+    expect(flash?.offPeak?.short.input).toBe(0.15);
+    expect(flash?.batch).toBeUndefined();
+  });
+
+  it("records Groq's batch processing window", () => {
+    const model = modelPricing.find(
+      (item) => item.id === "openai/gpt-oss-120b",
+    );
+
+    expect(model?.batchWindowHours).toEqual({
+      min: 24,
+      max: 168,
+    });
   });
 });

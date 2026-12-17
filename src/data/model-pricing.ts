@@ -1,9 +1,10 @@
 import type { Provider } from "@/lib/validation/workload";
+import { additionalModels } from "./additional-models";
 
 type TokenRates = {
   input: number;
   output: number;
-  cacheRead: number;
+  cacheRead?: number;
   cacheWrite30m?: number;
   cacheWrite12h?: number;
   cacheWrite5m?: number;
@@ -16,19 +17,32 @@ export type ModelPricing = {
   label: string;
   size: "flagship" | "mid" | "small";
   longContextAbove?: number;
+
   standard: {
     short: TokenRates;
     long?: TokenRates;
   };
-  batch: {
+
+  batch?: {
     short: TokenRates;
     long?: TokenRates;
   };
-  sourceUrl: string;
-  checkedOn: string;
+
+  offPeak?: {
+    short: TokenRates;
+  };
+
+  batchWindowHours?: {
+    min: number;
+    max: number;
+  };
+
   cacheStoragePerMillionTokenHour?: number;
   implicitCacheOnly?: boolean;
   pricingReviewBy?: string;
+
+  sourceUrl: string;
+  checkedOn: string;
 };
 
 function rates(
@@ -38,11 +52,15 @@ function rates(
   cacheWrite30m: number,
   cacheWrite12h: number,
 ): TokenRates {
-  return { input, output, cacheRead, cacheWrite30m, cacheWrite12h };
+  return {
+    input,
+    output,
+    cacheRead,
+    cacheWrite30m,
+    cacheWrite12h,
+  };
 }
 
-const sourceUrl = "https://developers.openai.com/api/docs/pricing";
-const checkedOn = "2026-12-17";
 function claudeRates(
   input: number,
   output: number,
@@ -57,19 +75,31 @@ function claudeRates(
   };
 }
 
-const claudeSourceUrl =
-  "https://platform.claude.com/docs/en/about-claude/pricing";
 function geminiRates(
   input: number,
   output: number,
   cacheRead: number,
 ): TokenRates {
-  return { input, output, cacheRead };
+  return {
+    input,
+    output,
+    cacheRead,
+  };
 }
+
+const openaiSourceUrl =
+  "https://developers.openai.com/api/docs/pricing";
+
+const claudeSourceUrl =
+  "https://platform.claude.com/docs/en/about-claude/pricing";
 
 const geminiSourceUrl =
   "https://ai.google.dev/gemini-api/docs/pricing";
+
+const checkedOn = "2026-12-17";
+
 export const modelPricing: ModelPricing[] = [
+  // OpenAI
   {
     provider: "openai",
     id: "gpt-6.3-astra",
@@ -84,7 +114,7 @@ export const modelPricing: ModelPricing[] = [
       short: rates(4, 20, 0.2, 5, 10),
       long: rates(8, 30, 0.4, 10, 20),
     },
-    sourceUrl,
+    sourceUrl: openaiSourceUrl,
     checkedOn,
   },
   {
@@ -101,7 +131,7 @@ export const modelPricing: ModelPricing[] = [
       short: rates(1, 5, 0.05, 1.25, 2.5),
       long: rates(2, 7.5, 0.1, 2.5, 5),
     },
-    sourceUrl,
+    sourceUrl: openaiSourceUrl,
     checkedOn,
   },
   {
@@ -118,16 +148,22 @@ export const modelPricing: ModelPricing[] = [
       short: rates(0.05, 0.25, 0.005, 0.0625, 0.125),
       long: rates(0.1, 0.375, 0.01, 0.125, 0.25),
     },
-    sourceUrl,
+    sourceUrl: openaiSourceUrl,
     checkedOn,
   },
-    {
+
+  // Anthropic
+  {
     provider: "anthropic",
     id: "claude-fable-5-2",
     label: "Claude Fable 5.2",
     size: "flagship",
-    standard: { short: claudeRates(8, 40, 0.2) },
-    batch: { short: claudeRates(4, 20, 0.1) },
+    standard: {
+      short: claudeRates(8, 40, 0.2),
+    },
+    batch: {
+      short: claudeRates(4, 20, 0.1),
+    },
     sourceUrl: claudeSourceUrl,
     checkedOn,
   },
@@ -136,8 +172,12 @@ export const modelPricing: ModelPricing[] = [
     id: "claude-opus-5-5",
     label: "Claude Opus 5.5",
     size: "flagship",
-    standard: { short: claudeRates(4, 20, 0.2) },
-    batch: { short: claudeRates(2, 10, 0.1) },
+    standard: {
+      short: claudeRates(4, 20, 0.2),
+    },
+    batch: {
+      short: claudeRates(2, 10, 0.1),
+    },
     sourceUrl: claudeSourceUrl,
     checkedOn,
   },
@@ -146,8 +186,12 @@ export const modelPricing: ModelPricing[] = [
     id: "claude-sonnet-5-5",
     label: "Claude Sonnet 5.5",
     size: "mid",
-    standard: { short: claudeRates(2, 10, 0.1) },
-    batch: { short: claudeRates(1, 5, 0.05) },
+    standard: {
+      short: claudeRates(2, 10, 0.1),
+    },
+    batch: {
+      short: claudeRates(1, 5, 0.05),
+    },
     sourceUrl: claudeSourceUrl,
     checkedOn,
   },
@@ -168,15 +212,21 @@ export const modelPricing: ModelPricing[] = [
     sourceUrl: claudeSourceUrl,
     checkedOn,
   },
-    {
+
+  // Google Gemini
+  {
     provider: "google",
     id: "gemini-4-carbon",
     label: "Gemini 4 Carbon",
     size: "flagship",
     implicitCacheOnly: true,
     pricingReviewBy: "2027-01-11",
-    standard: { short: geminiRates(4, 20, 0.2) },
-    batch: { short: geminiRates(2, 10, 0.1) },
+    standard: {
+      short: geminiRates(4, 20, 0.2),
+    },
+    batch: {
+      short: geminiRates(2, 10, 0.1),
+    },
     sourceUrl: geminiSourceUrl,
     checkedOn,
   },
@@ -187,8 +237,12 @@ export const modelPricing: ModelPricing[] = [
     size: "mid",
     cacheStoragePerMillionTokenHour: 0.5,
     pricingReviewBy: "2026-12-31",
-    standard: { short: geminiRates(0.75, 3.75, 0.075) },
-    batch: { short: geminiRates(0.375, 1.875, 0.0375) },
+    standard: {
+      short: geminiRates(0.75, 3.75, 0.075),
+    },
+    batch: {
+      short: geminiRates(0.375, 1.875, 0.0375),
+    },
     sourceUrl: geminiSourceUrl,
     checkedOn,
   },
@@ -198,9 +252,16 @@ export const modelPricing: ModelPricing[] = [
     label: "Gemini 3.5 Flash-Lite",
     size: "small",
     cacheStoragePerMillionTokenHour: 1,
-    standard: { short: geminiRates(0.3, 2.5, 0.03) },
-    batch: { short: geminiRates(0.15, 1.25, 0.015) },
+    standard: {
+      short: geminiRates(0.3, 2.5, 0.03),
+    },
+    batch: {
+      short: geminiRates(0.15, 1.25, 0.015),
+    },
     sourceUrl: geminiSourceUrl,
     checkedOn,
   },
+
+  // Mistral, DeepSeek and Groq
+  ...additionalModels,
 ];
