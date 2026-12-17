@@ -54,3 +54,20 @@ Run ESLint
 - AI failure fallback
 - Daily AI spending limits
 - Public report privacy
+
+## Workload Validation
+
+**Test file** `src/lib/validation/workload.test.ts`
+
+Run this test file with `npm test -- src/lib/validation/workload.test.ts`.
+
+| Test | Expected behaviour |
+|---|---|
+| Accepts a valid workload | Valid input passes schema validation |
+| Rejects unsupported providers | Unknown providers are rejected |
+| Rejects fractional request counts | Monthly requests must be whole numbers |
+| Rejects negative token counts | Negative input token counts are rejected |
+| Rejects percentages outside 0–100 | Prefix and batch percentages stay within valid bounds |
+| Accepts multiple workloads and rejects an empty list | At least one workload is required |
+
+These tests protect the cost engine from invalid workload data.
