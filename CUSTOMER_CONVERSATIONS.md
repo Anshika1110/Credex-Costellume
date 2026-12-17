@@ -225,3 +225,59 @@ These ideas remain hypotheses until validated through further customer conversat
 - Actual anonymous conversations completed — 2
 - Fictional exploration scenarios — 2
 - Anonymous documentation permission — Received for actual participants
+### Interview Quotes and Findings
+
+The following statements were recalled by the interviewer. English translations are provided for readability. Exact wording has not been checked against the recordings.
+
+#### 1. Document Processing Costs
+
+Large documents consume more tokens and increase API spending. Repeatedly sending the same context also increases costs.
+
+#### 2. Model Comparison
+
+**Recalled statement**
+
+“मैं अपने compare करूँगा, you know, models को ताकि मेरा application change होने से पहले मेरे को पता हो, है ना।”
+
+**English translation**
+
+“I would compare models before changing my application so I know what to expect.”
+
+#### 3. Quality Trade-offs
+
+**Recalled statement**
+
+“भाई छोटा-मोटा model ना classification के लिए ठीक रहता है, लेकिन अगर तुमको बहुत अच्छा detailed analysis करना है तो फिर बड़ा model अपन को need रहता है, है ना।”
+
+**English translation**
+
+“A smaller model is fine for classification, but detailed analysis needs a more capable model.”
+
+#### 4. Cost Tracking
+
+**Recalled statement**
+
+“हमें ना देखते रहना, ये हमारा cost कहाँ बढ़ रही है, कहाँ कम हो रही है।”
+
+**English translation**
+
+“We need to keep track of where our costs are increasing and where they are decreasing.”
+
+### Key Findings
+
+- Large documents increase token consumption.
+- Repeated context can increase API spending.
+- Developers want to compare models before changing applications.
+- Smaller models may work well for classification.
+- Detailed analysis may require more capable models.
+- Developers want clear visibility into spending.
+
+### Impact on Costellume
+
+These findings support the following planned features.
+
+- Monthly API cost estimation
+- Model cost comparisons
+- Task-based model recommendations
+- Quality trade-off explanations
+- Cost breakdowns and savings estimates
