@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TokenWise | LLM Cost Optimizer",
+  title: "Costellume | LLM Cost Optimizer",
   description:
-    "Analyze your LLM API spending and discover opportunities to reduce costs.",
+    "Analyze your LLM API spending and discover personalized cost-saving opportunities.",
 };
 
 export default function RootLayout({
