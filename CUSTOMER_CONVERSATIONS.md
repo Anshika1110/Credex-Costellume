@@ -115,89 +115,80 @@ These notes summarize the conversation in plain language.
 
 ---
 
-## Conversation 3 — Independent AI Developer
+## Conversation 3 — Startup Founder and Freelance Developer
 
-**Participant** — Fictional Participant C  
-**Role** — Independent AI Developer  
-**Stage** — Building an AI-powered productivity tool  
-**Status** — Fictional research scenario  
-
-### Background
-
-This scenario explores an independent developer building a tool that summarizes documents and extracts action items.
-
-The developer uses an LLM for both short summaries and more detailed document analysis.
-
-As usage increases, the developer wants to estimate the cost of serving additional users.
-
-### Main Challenges
-
-The developer may find it difficult to estimate costs because documents vary in length.
-
-Short documents and longer reports can produce very different token usage.
-
-Using the same model for every document may increase costs when simpler tasks could be handled by a smaller model.
-
-### Potential Needs
-
-- Cost estimates for different document lengths.
-- Model comparisons for simple and complex tasks.
-- Monthly cost projections based on request volume.
-- Clear explanations of model selection.
-
-### Hypothetical Insight
-
-An independent developer may benefit from understanding how document length affects monthly spending.
-
-### Potential Impact on Costellume
-
-This scenario suggests supporting different input and output token estimates for each workload.
-
-It also highlights the usefulness of comparing model options before increasing application traffic.
-
----
-
-## Conversation 4 — AI Product Team
-
-**Participant** — Fictional Participant D  
-**Role** — AI Product Developer  
-**Stage** — Developing a customer support assistant  
-**Status** — Fictional research scenario  
+**Participant** — CEO and Founder, Garud Veda  
+**Role** — Startup Founder and Freelance Developer  
+**Stage** — Startup product development  
+**APIs Used** — Gemini and Claude  
+**Monthly API Spend** — Approximately $25–60, depending on usage  
+**Status** — Actual conversation, paraphrased  
+**Consent** — Participant permitted sharing the conversation recording  
 
 ### Background
 
-This scenario explores a product developer working on an AI customer support assistant.
+The participant is a freelance developer and the founder of Garud Veda. He has worked on AI automation projects for companies and is also developing a startup that uses LLM chains for product development.
 
-The assistant answers common questions, classifies support tickets, and helps prepare responses.
+He currently uses the Gemini API for documentation-related tasks and has experience working with Claude.
 
-Some requests are simple and repetitive. Others require more detailed reasoning.
+His projects involve using language models to process documents and automate development workflows.
+
+### Monthly API Spending
+
+He estimated his monthly API spending at approximately $25–50, sometimes reaching $50–60 depending on usage.
+
+The amount varies with the size and number of documents processed.
 
 ### Main Challenges
 
-The product team may want to control costs as support traffic increases.
+His main difficulty is the cost of processing large documents.
 
-Using a powerful model for every request could make routine support tasks unnecessarily expensive.
+Long documents consume more input tokens, increasing the overall API cost. When multiple documents need to be processed, the spending can become difficult to predict.
 
-The team may also have repeated system instructions and support information that could benefit from caching.
+He has not yet implemented a dedicated cost optimization strategy. He is currently exploring smaller models as a possible way to reduce expenses.
 
-### Potential Needs
+### Model Selection and Quality
 
-- Separate cost estimates for different support tasks.
-- Suggestions for routing simple tasks to smaller models.
-- Estimates of potential caching savings.
-- Clear explanations of quality and cost trade-offs.
+He would prefer to compare models before making changes to his applications.
 
-### Hypothetical Insight
+For straightforward tasks such as classification, he would be comfortable using a smaller model.
 
-A support application may contain several workloads with different quality requirements.
+For detailed document analysis, he would prefer a more capable model because the quality of the output is important.
 
-A single model may not be the most cost-effective choice for every workload.
+### What He Would Find Useful
 
-### Potential Impact on Costellume
+- Monthly cost estimates based on document size and usage.
+- Comparisons between smaller and more capable models.
+- Recommendations based on the type of task.
+- Clear information about potential savings and quality trade-offs.
+- A way to evaluate alternatives before changing an existing application.
 
-This scenario supports comparing multiple workloads and exploring model routing.
+### Key Insight
 
-It also suggests presenting estimated savings alongside the assumptions used to calculate them.
+A developer may be willing to use a smaller model for classification while retaining a more capable model for detailed analysis.
+
+This suggests that cost optimization should consider individual task requirements.
+
+### Impact on Costellume
+
+This conversation supports several Costellume features.
+
+- Document workload cost estimation.
+- Model price comparisons.
+- Task-based model recommendations.
+- Quality trade-off explanations.
+- Monthly savings projections.
+
+### Interview Summary
+
+The participant shared that large documents increase token usage and API spending.
+
+He is interested in exploring smaller models, especially for simpler tasks.
+
+Before changing models, he would like to understand the expected savings and the possible effect on output quality.
+
+These notes summarize the conversation in plain language.
+
 
 ---
 
