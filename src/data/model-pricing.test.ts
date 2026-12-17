@@ -40,6 +40,7 @@ describe("model pricing catalogue", () => {
     const sources: Partial<Record<ModelPricing["provider"], string>> = {
       openai: "https://developers.openai.com/api/docs/pricing",
       anthropic: "https://platform.claude.com/docs/en/about-claude/pricing",
+      google: "https://ai.google.dev/gemini-api/docs/pricing",
     };
 
     for (const model of modelPricing) {
@@ -71,5 +72,15 @@ describe("model pricing catalogue", () => {
     expect(haiku?.sourceUrl).toBe(
       "https://platform.claude.com/docs/en/about-claude/pricing",
     );
+  });
+    it("records Gemini Flash pricing and storage fees", () => {
+    const flash = modelPricing.find(
+      (model) => model.id === "gemini-3.8-flash",
+    );
+
+    expect(flash?.standard.short.input).toBe(0.75);
+    expect(flash?.batch.short.output).toBe(1.875);
+    expect(flash?.cacheStoragePerMillionTokenHour).toBe(0.5);
+    expect(flash?.pricingReviewBy).toBe("2026-12-31");
   });
 });

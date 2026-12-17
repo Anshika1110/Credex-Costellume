@@ -35,3 +35,21 @@ Checked 2026-12-17. Global Claude API prices in USD per 1M tokens.
 | Haiku 5.5, over 100k input | $0.50 | $2.50 | $0.05 | $0.625 | $1 |
 
 Batch processing reduces these token rates by 50%.
+
+## Google Gemini
+
+Official source https://ai.google.dev/gemini-api/docs/pricing
+
+Checked 2026-12-17. Paid API rates in USD per 1M tokens.
+
+| Model | Input | Output | Cached input |
+|---|---:|---:|---:|
+| Gemini 4 Carbon | $4 | $20 | $0.20 |
+| Gemini 3.8 Flash | $0.75 | $3.75 | $0.075 |
+| Gemini 3.5 Flash-Lite | $0.30 | $2.50 | $0.03 |
+
+Flash storage costs $0.50 and Flash-Lite storage costs $1
+per million token-hours. Carbon supports implicit caching only.
+
+Flash promotional rates expire after December 31, 2026.
+Batch rates are recorded in the pricing catalogue.

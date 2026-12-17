@@ -26,6 +26,9 @@ export type ModelPricing = {
   };
   sourceUrl: string;
   checkedOn: string;
+  cacheStoragePerMillionTokenHour?: number;
+  implicitCacheOnly?: boolean;
+  pricingReviewBy?: string;
 };
 
 function rates(
@@ -56,7 +59,16 @@ function claudeRates(
 
 const claudeSourceUrl =
   "https://platform.claude.com/docs/en/about-claude/pricing";
+function geminiRates(
+  input: number,
+  output: number,
+  cacheRead: number,
+): TokenRates {
+  return { input, output, cacheRead };
+}
 
+const geminiSourceUrl =
+  "https://ai.google.dev/gemini-api/docs/pricing";
 export const modelPricing: ModelPricing[] = [
   {
     provider: "openai",
@@ -154,6 +166,41 @@ export const modelPricing: ModelPricing[] = [
       long: claudeRates(0.25, 1.25, 0.025),
     },
     sourceUrl: claudeSourceUrl,
+    checkedOn,
+  },
+    {
+    provider: "google",
+    id: "gemini-4-carbon",
+    label: "Gemini 4 Carbon",
+    size: "flagship",
+    implicitCacheOnly: true,
+    pricingReviewBy: "2027-01-11",
+    standard: { short: geminiRates(4, 20, 0.2) },
+    batch: { short: geminiRates(2, 10, 0.1) },
+    sourceUrl: geminiSourceUrl,
+    checkedOn,
+  },
+  {
+    provider: "google",
+    id: "gemini-3.8-flash",
+    label: "Gemini 3.8 Flash",
+    size: "mid",
+    cacheStoragePerMillionTokenHour: 0.5,
+    pricingReviewBy: "2026-12-31",
+    standard: { short: geminiRates(0.75, 3.75, 0.075) },
+    batch: { short: geminiRates(0.375, 1.875, 0.0375) },
+    sourceUrl: geminiSourceUrl,
+    checkedOn,
+  },
+  {
+    provider: "google",
+    id: "gemini-3.5-flash-lite",
+    label: "Gemini 3.5 Flash-Lite",
+    size: "small",
+    cacheStoragePerMillionTokenHour: 1,
+    standard: { short: geminiRates(0.3, 2.5, 0.03) },
+    batch: { short: geminiRates(0.15, 1.25, 0.015) },
+    sourceUrl: geminiSourceUrl,
     checkedOn,
   },
 ];
