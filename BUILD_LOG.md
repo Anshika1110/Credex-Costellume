@@ -16,3 +16,18 @@ and a Next.js navigation lint error.
 
 **Tomorrow:** Continue the workload editor and deterministic
 cost optimization engine.
+
+## Day 2 — 2026-12-18
+
+**Hours worked:** [Enter actual hours]
+
+**Shipped today:** Built the workload editor, deterministic cost optimizer,
+AI intake, shareable reports, Supabase storage and Resend integration.
+Verified live AI extraction and cost estimates.
+
+**Learned:** Reviewing inferred fields prevents inaccurate cost estimates.
+
+**Stuck on:** Production environment variables required correction
+before report saving and email sending worked.
+
+**Tomorrow:** Verify pricing coverage and improve production readiness.
