@@ -52,8 +52,11 @@ pricing catalogue, automated tests and CI configuration are in place.
 The initial landing page is deployed at
 https://credex-costellume.vercel.app/.
 
-The workload editor, full optimization engine, AI intake, report
-storage and email integration are planned.
+The workload editor supports multiple lines, schema validation and
+browser-local draft persistence. The deterministic optimizer calculates
+estimated model, routing, cache, batch and commitment savings and shows
+a local results breakdown. Plain-English intake is implemented behind
+server-side configuration. Report storage and email integration are planned.
 
 ## Data Flow
 
@@ -81,12 +84,28 @@ rate-limit and spending counters.
 
 ## AI Cost and Latency
 
-The planned intake endpoint will limit description length and
-output tokens, enforce a timeout and avoid automatic retries.
+The intake endpoint accepts up to 4,000 characters and at most 24,000 bytes
+in the provider payload. It sends one text-only request to GPT-6 Luna,
+limits output to 2,048 tokens, times out after 12 seconds and never retries.
+The app validates the JSON and requires the visitor to review the form.
 
-Before each call, the server will atomically reserve its maximum
-possible cost against a daily budget below $5. If the budget
-cannot be checked or is exhausted, manual entry remains available.
+A Supabase function atomically reserves $0.02 before each provider call.
+The daily reservation cap is $4.90 UTC, with an additional reservation
+for the next day in the last minute before midnight. Reservations are
+not refunded after failures. Each IP is limited to 5 requests per minute
+and 30 per day. A keyed hash is stored in place of the IP.
+
+The fixed reservation is conservative for the documented standard text
+prices and payload bounds. Recheck the model's prices before enabling AI
+or changing the model. Use a dedicated OpenAI project key for this app.
+If the database, trusted IP or configuration is unavailable, the endpoint
+fails closed and the manual form remains usable. Vercel supplies the
+trusted client IP in production. Other hosting requires its own trusted
+IP integration.
+
+The SQL migration is in `supabase/migrations/202612180001_intake_guard.sql`.
+Keep service credentials server-side. Retain only the counter days needed
+for operations and periodically remove old counter rows.
 
 ## Scaling to 10,000 Reports per Day
 
@@ -97,3 +116,27 @@ Shared database counters would enforce limits across instances.
 Email delivery would move to a background queue with bounded retries.
 We would monitor latency, error rates, AI spending and database
 connection usage before increasing capacity.
+
+## Saved reports and contacts
+
+The browser sends validated workload fields and explicit publishing consent
+to the report endpoint. The server recalculates estimates from the catalogue.
+A Supabase function atomically checks shared rate limits and inserts the
+snapshot and private contact record. The server then requests a transactional
+email from Resend. A failed or uncertain email leaves the saved link available.
+
+Public report and Open Graph routes read only the snapshot through the server.
+The report identifier contains 192 random bits. Email, company and role are
+stored separately in a table with row-level security and no anonymous access.
+Public pages are marked noindex. Service-role credentials remain on the server.
+
+Report creation is limited to 5 per minute and 20 per UTC day per hashed IP,
+3 per hashed email per UTC day and 100 globally per UTC day. The body is
+limited to 48,000 bytes. We use HMAC hashes for the rate-limit identifiers.
+The trusted production IP header is available on Vercel. Missing configuration
+or a failed database check prevents report creation and email sending.
+
+The form records requests for a call or price alerts as appropriate to the
+estimated savings. Follow-up scheduling and recurring alerts remain manual.
+At higher volume, move email delivery into a durable queue with retry and
+monitoring, and add retention and deletion jobs for contacts and counters.

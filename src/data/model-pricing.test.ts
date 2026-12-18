@@ -89,6 +89,7 @@ describe("model pricing catalogue", () => {
 
     expect(flash?.standard.short.input).toBe(0.75);
     expect(flash?.batch?.short.output).toBe(1.875);
+    expect(flash?.batch?.short.cacheRead).toBe(0.075);
     expect(flash?.cacheStoragePerMillionTokenHour).toBe(0.5);
     expect(flash?.pricingReviewBy).toBe("2026-12-31");
   });

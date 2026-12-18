@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Costellume
 
-## Getting Started
+Costellume is an LLM cost optimizer for developers and founders. It estimates
+workload costs, compares model options and explains potential savings.
 
-First, run the development server:
+Live deployment at https://credex-costellume.vercel.app/ (initial landing page).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Quick start
+
+Install Node.js 24 and run
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000/optimizer. Manual workload entry works without
+external accounts.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run checks with `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`
+and `npm.cmd run build`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Enable plain-English intake
 
-## Learn More
+1. Create a Supabase project and run
+   `supabase/migrations/202612180001_intake_guard.sql` in its SQL editor.
+2. Create a dedicated OpenAI API project key with access to GPT-6 Luna.
+3. Generate a random hash secret locally with
+   `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+4. Add the following to `.env.local` using your own values.
 
-To learn more about Next.js, take a look at the following resources:
+```text
+INTAKE_AI_ENABLED=true
+OPENAI_API_KEY=your-dedicated-openai-key
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-legacy-service-role-key
+INTAKE_IP_HASH_SECRET=your-generated-random-secret
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Keep these values private. Never commit `.env.local` or use
+`NEXT_PUBLIC_` for secrets. Restart the development server after editing
+the file. Add the same variables in Vercel Project Settings for the
+environments that should enable AI, then redeploy. Production intake
+requires Vercel's trusted client IP header.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+To deploy, import the GitHub repository into Vercel as a Next.js project.
+Apply the SQL migration and configure environment variables before enabling
+AI. With AI disabled or unavailable, manual entry still works.
 
-## Deploy on Vercel
+## Decisions
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Next.js keeps pages and API routes in one deployable project.
+- TypeScript and Zod validate workload data and model output.
+- Deterministic calculations make cost estimates reproducible.
+- Supabase counters coordinate rate and budget limits across instances.
+- Local browser storage preserves draft workloads without requiring login.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project documentation
+
+See `ARCHITECTURE.md`, `MODEL_TIERS.md`, `PRICING_SOURCES.md`,
+`PROMPTS.md` and `TESTS.md` for implementation details and assumptions.
+
+Screenshots and the demo video will be added before submission.
+
+## Save, share and email reports
+
+The report form appears after calculating an estimate. Saving creates a
+public, unguessable link and sends it to the supplied email. The public page
+shows workload volumes and estimates. Contact details are stored separately
+and remain private. Publishing requires explicit consent.
+
+1. Run `supabase/migrations/202612180001_intake_guard.sql` if you have not
+   already run it, then run
+   `supabase/migrations/202612180002_reports_and_leads.sql` in the Supabase SQL Editor.
+2. Create a Resend API key with sending permission. Configure a verified
+   sender domain for sending to other people.
+3. Generate a secret locally with
+   `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+4. Add these values to `.env.local` for local development.
+
+```text
+APP_URL=http://localhost:3000
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-legacy-service-role-key
+REPORT_HASH_SECRET=your-generated-random-secret
+RESEND_API_KEY=your-resend-api-key
+RESEND_FROM_EMAIL=Costellume <reports@your-verified-domain>
+```
+
+Restart the development server. In Vercel, add the same server-side variables
+and set `APP_URL` to the public HTTPS production origin, then redeploy.
+Keep all keys in server-side environment variables. Never commit or share
+`.env.local`. For local testing, Resend's onboarding sender has restrictions
+on recipients. Check the Resend dashboard for delivery status.
+
+The form records optional call requests for savings above $1,000/month and
+price-alert interest below $50/month. These preferences are stored for
+follow-up. Automated price alerts and scheduling are not implemented.
+If email acceptance cannot be confirmed, the page still provides the saved
+link. A background retry queue is a future improvement.
+
+The report endpoint limits submissions to 5 per minute and 20 per UTC day
+per hashed IP, 3 per hashed email per UTC day, and 100 globally per UTC day.
+It requires a trusted Vercel client IP in production. If storage or limits
+cannot be checked, saving fails closed. Estimates remain available locally.

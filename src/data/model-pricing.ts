@@ -225,7 +225,7 @@ export const modelPricing: ModelPricing[] = [
       short: geminiRates(4, 20, 0.2),
     },
     batch: {
-      short: geminiRates(2, 10, 0.1),
+      short: geminiRates(2, 10, 0.2),
     },
     sourceUrl: geminiSourceUrl,
     checkedOn,
@@ -241,7 +241,7 @@ export const modelPricing: ModelPricing[] = [
       short: geminiRates(0.75, 3.75, 0.075),
     },
     batch: {
-      short: geminiRates(0.375, 1.875, 0.0375),
+      short: geminiRates(0.375, 1.875, 0.075),
     },
     sourceUrl: geminiSourceUrl,
     checkedOn,
@@ -256,7 +256,7 @@ export const modelPricing: ModelPricing[] = [
       short: geminiRates(0.3, 2.5, 0.03),
     },
     batch: {
-      short: geminiRates(0.15, 1.25, 0.015),
+      short: geminiRates(0.15, 1.25, 0.03),
     },
     sourceUrl: geminiSourceUrl,
     checkedOn,

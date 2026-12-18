@@ -63,11 +63,11 @@ export default function Home() {
             </p>
 
             <div className="cw-actions">
-              <a className="cw-primary" href="#sample-report">
-                Explore sample report <span aria-hidden="true">→</span>
-              </a>
-              <a className="cw-secondary" href="#how-it-works">
-                How it works
+              <Link className="cw-primary" href="/optimizer">
+                Build a cost estimate <span aria-hidden="true">→</span>
+              </Link>
+              <a className="cw-secondary" href="#sample-report">
+                Sample report
               </a>
             </div>
 
