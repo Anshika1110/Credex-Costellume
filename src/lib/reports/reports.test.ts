@@ -86,6 +86,20 @@ describe("report saving", () => {
     expect((await handleSaveReport(request({ ...body, publishConsent: false }), { env, fetcher })).status).toBe(400);
     expect(fetcher).not.toHaveBeenCalled();
   });
+  it("names failed configuration checks without exposing values", async () => {
+    const fetcher = mockFetch();
+    const result = await handleSaveReport(request(body), {
+      env: { ...env, APP_URL: "http://not-local.example", REPORT_HASH_SECRET: "short-private-value" },
+      fetcher,
+    });
+    expect(result.status).toBe(503);
+    const response = await result.json();
+    expect(response.error).toContain("APP_URL");
+    expect(response.error).toContain("REPORT_HASH_SECRET");
+    expect(response.error).not.toContain("short-private-value");
+    expect(response.error).not.toContain("test-service");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it("rejects oversized bodies and unknown models before storage", async () => {
     const fetcher = mockFetch();
     const oversized = request({ ...body, company: "x".repeat(MAX_REPORT_BODY_BYTES) });

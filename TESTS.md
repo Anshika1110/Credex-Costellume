@@ -78,7 +78,7 @@ Run `npm test -- src/lib/cost-engine/optimizer.test.ts`.
 | Aggregates lines and annual savings | Verifies report totals |
 | Rejects unknown models and empty workloads | Validates engine input |
 
-The suite currently contains 8 files and 59 tests.
+The suite currently contains 8 files and 60 tests.
 
 ## Plain-English intake
 
@@ -126,3 +126,5 @@ The SQL migration was also exercised in a local PostgreSQL-compatible test
 engine for rate limits and role permissions. A production build was checked
 with mocked storage and email responses, including the public page and PNG
 Open Graph image. Live Supabase and Resend delivery require account setup.
+
+Configuration errors identify failed checks without revealing secret values.

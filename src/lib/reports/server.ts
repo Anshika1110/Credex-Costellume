@@ -71,7 +71,18 @@ export async function handleSaveReport(request: Request, deps: Dependencies): Pr
   const resendKey = deps.env.RESEND_API_KEY;
   const from = deps.env.RESEND_FROM_EMAIL;
   if (!db || !base || !ip || !secret || Buffer.byteLength(secret) < 32 || !resendKey || !from) {
-    return reply(503, "Report saving is not configured yet. Your estimate remains available here.");
+    // Return setting names only. Never return credential values or request IPs.
+    const issues = [
+      !base && "APP_URL",
+      !safeOrigin(deps.env.SUPABASE_URL, false) && "SUPABASE_URL",
+      !deps.env.SUPABASE_SERVICE_ROLE_KEY && "SUPABASE_SERVICE_ROLE_KEY",
+      (!secret || Buffer.byteLength(secret) < 32) && "REPORT_HASH_SECRET",
+      !resendKey && "RESEND_API_KEY",
+      !from && "RESEND_FROM_EMAIL",
+      !ip && "Vercel client IP",
+    ].filter((issue): issue is string => Boolean(issue));
+    return reply(503, "Report setup needs attention (" + issues.join(", ") +
+      "). Your estimate remains available here.");
   }
 
   let snapshot: PublicSnapshot;
