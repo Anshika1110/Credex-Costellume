@@ -35,3 +35,167 @@ Invalid, incomplete or refused responses are discarded. Network errors,
 timeouts, rate limits and budget exhaustion leave manual entry available.
 Requests are never automatically retried. The description is not logged
 or saved in browser storage by the application.
+
+## Output schema
+
+This is the JSON schema sent in the structured-output request. The model
+list is generated from the pricing catalogue. The runtime Zod schema also
+checks numeric ranges and limits the response to five workload lines.
+An empty workload array is treated as unusable and returns the user to
+manual entry.
+
+```json
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "workloads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "openai",
+              "anthropic",
+              "google",
+              "mistral",
+              "deepseek",
+              "groq",
+              null
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "gpt-6.3-astra",
+              "gpt-6.2-sol",
+              "gpt-6-luna",
+              "claude-fable-5-2",
+              "claude-opus-5-5",
+              "claude-sonnet-5-5",
+              "claude-haiku-5-5",
+              "gemini-4-carbon",
+              "gemini-3.8-flash",
+              "gemini-3.5-flash-lite",
+              "mistral-large-4-0",
+              "mistral-small-2603",
+              "ministral-3b-2512",
+              "deepseek-v4-pro",
+              "deepseek-flash",
+              "openai/gpt-oss-120b",
+              "openai/gpt-oss-20b",
+              null
+            ]
+          },
+          "requests": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "inputTokens": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "outputTokens": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "task": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "chat",
+              "classification-extraction",
+              "summarisation",
+              "code-generation",
+              "rag",
+              "agentic",
+              null
+            ]
+          },
+          "quality": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "frontier",
+              "good-enough",
+              "cheapest",
+              null
+            ]
+          },
+          "repeatedPrefixPercent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "batchPercent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "inferredFields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "provider",
+                "model",
+                "requests",
+                "inputTokens",
+                "outputTokens",
+                "task",
+                "quality",
+                "repeatedPrefixPercent",
+                "batchPercent"
+              ]
+            }
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "requests",
+          "inputTokens",
+          "outputTokens",
+          "task",
+          "quality",
+          "repeatedPrefixPercent",
+          "batchPercent",
+          "inferredFields"
+        ]
+      }
+    }
+  },
+  "required": [
+    "workloads"
+  ]
+}
+```
+
+## What changed during review
+
+An example such as “40,000 support chats a month” provides a request
+count without input or output token counts. An early manual check exposed
+missing-token validation errors after extraction. The current flow leaves
+unknown quantities blank, marks inferred defaults and requires review
+before calculating. The schema tests cover this case.

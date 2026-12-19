@@ -31,3 +31,20 @@ Verified live AI extraction and cost estimates.
 before report saving and email sending worked.
 
 **Tomorrow:** Verify pricing coverage and improve production readiness.
+
+if (-not (Select-String -Path BUILD_LOG.md -Pattern '^## Day 3\b' -Quiet)) {
+@'
+
+## Day 3 — 2026-12-19
+
+**Hours worked:** 5–6
+
+**Shipped today:** Updated pricing documentation, architecture, GTM, unit economics and metrics. Added screenshots, a walkthrough and prompt-schema tests.
+
+**Learned:** Missing token counts need review before calculating costs.
+
+**Stuck on:** Limited publicly priced tiers for DeepSeek and Groq.
+
+**Tomorrow:** Verify remaining submission requirements and deployment.
+'@ | Add-Content BUILD_LOG.md -Encoding utf8
+}

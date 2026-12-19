@@ -44,9 +44,13 @@ The average input may hide individual requests with longer contexts.
 | GPT OSS 120B on Groq | Flagship | Larger open-weight reasoning model, [Groq model guide](https://console.groq.com/docs/model/openai/gpt-oss-120b) |
 | GPT OSS 20B on Groq | Small | Smaller open-weight model, [Groq model guide](https://console.groq.com/docs/model/openai/gpt-oss-20b) |
 
-DeepSeek and Groq currently have two entries each in this catalogue.
-A middle tier should only be added when a distinct supported model and
-official price are available.
+DeepSeek and Groq currently have two priced entries each in this catalogue.
+DeepSeek lists two distinct models on its pricing page; legacy Flash
+aliases resolve to the same model. Groq lists Llama 3.3 70B as an
+enterprise model with contact-sales pricing, so its cost cannot be
+estimated from a public token price. Add a middle tier when a distinct
+supported model and public price can be verified. This leaves the
+three-tier requirement incomplete for these two providers.
 
 ## Calculation assumptions
 

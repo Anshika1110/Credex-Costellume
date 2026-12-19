@@ -13,16 +13,16 @@ founders who want to understand and reduce their API spending.
 | Language | TypeScript |
 | Validation | Zod |
 | Cost calculations | Deterministic TypeScript |
-| Database | Supabase PostgreSQL (planned) |
-| AI intake | Structured-output LLM API (planned) |
-| Email | Resend (planned) |
+| Database | Supabase PostgreSQL |
+| AI intake | OpenAI structured output |
+| Email | Resend |
 | Testing | Vitest |
 | CI | GitHub Actions |
 | Hosting | Vercel |
 
 ## System Diagram
 
-The following diagram describes the target architecture.
+The following diagram shows the implemented request paths.
 
 ```mermaid
 flowchart TD
@@ -38,10 +38,8 @@ flowchart TD
     Engine --> Results[Results dashboard]
     Results --> Reports[Report API]
     Reports --> DB[(PostgreSQL)]
-    Results --> Leads[Lead API]
-    Leads --> DB
-    Leads --> Email[Transactional email]
-    DB --> Public[Public report page]
+    Reports --> Email[Transactional email]
+    Public[Public report page] --> DB
 ```
 
 ## Current Implementation
@@ -55,8 +53,10 @@ https://credex-costellume.vercel.app/.
 The workload editor supports multiple lines, schema validation and
 browser-local draft persistence. The deterministic optimizer calculates
 estimated model, routing, cache, batch and commitment savings and shows
-a local results breakdown. Plain-English intake is implemented behind
-server-side configuration. Report storage and email integration are planned.
+a local results breakdown. Plain-English intake is available when its
+server-side configuration and budget guard are enabled. The report API
+stores snapshots and private contacts in Supabase and requests email
+delivery through Resend.
 
 ## Data Flow
 
@@ -79,8 +79,8 @@ TypeScript and Zod provide typed, validated data across boundaries.
 Pricing calculations remain deterministic so results can be tested
 and reproduced. The LLM is reserved for interpreting plain English.
 
-PostgreSQL is planned for reports, private leads and shared
-rate-limit and spending counters.
+PostgreSQL stores reports, private leads and shared rate-limit and
+spending counters.
 
 ## AI Cost and Latency
 

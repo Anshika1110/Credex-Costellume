@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { INTAKE_PROMPT } from "./prompt";
 import { restoreDrafts, validateDrafts } from "../workload-editor/draft";
 import { intakeJsonSchema, intakeOutputSchema, intakeToDrafts } from "./schema";
 
@@ -57,5 +59,13 @@ describe("intake schema and review", () => {
       type: "object", additionalProperties: false, required: ["workloads"],
       properties: { workloads: { items: { additionalProperties: false } } },
     });
+  });
+  it("keeps the documented prompt and output schema in sync", () => {
+    const document = readFileSync("PROMPTS.md", "utf8").replace(/\r\n/g, "\n");
+    const prompt = document.match(/## System instructions\n\n```text\n([\s\S]*?)\n```/)?.[1];
+    const schema = document.match(/## Output schema[\s\S]*?```json\n([\s\S]*?)\n```/)?.[1];
+    expect(prompt).toBe(INTAKE_PROMPT);
+    expect(schema).toBeDefined();
+    expect(JSON.parse(schema!)).toEqual(intakeJsonSchema());
   });
 });

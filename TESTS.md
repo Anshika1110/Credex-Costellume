@@ -78,7 +78,7 @@ Run `npm test -- src/lib/cost-engine/optimizer.test.ts`.
 | Aggregates lines and annual savings | Verifies report totals |
 | Rejects unknown models and empty workloads | Validates engine input |
 
-The suite currently contains 8 files and 60 tests.
+The suite also covers provider pricing, intake and saved reports.
 
 ## Plain-English intake
 
@@ -93,6 +93,7 @@ Run `npm test -- src/lib/intake`.
 | Uses the catalogue provider for a known model and flags conflicts | Checks provider mapping |
 | Rejects invalid numbers, empty lists and excessive lines | Bounds AI output |
 | Provides a strict structured-output object schema | Checks provider schema shape |
+| Keeps the documented prompt and output schema in sync | Checks PROMPTS.md against the implementation |
 
 ### `src/lib/intake/server.test.ts`
 
@@ -128,3 +129,14 @@ with mocked storage and email responses, including the public page and PNG
 Open Graph image. Live Supabase and Resend delivery require account setup.
 
 Configuration errors identify failed checks without revealing secret values.
+
+## Additional provider pricing
+
+**Test file** `src/data/additional-models.test.ts`
+
+| Test | Coverage |
+|---|---|
+| Includes all six providers and the priced Mistral tiers | Checks catalogue coverage |
+| Records Mistral standard and batch rates without assumed cache stacking | Checks published rates |
+| Keeps DeepSeek peak and off-peak prices separate | Checks price schedules |
+| Does not stack Groq batch and cache discounts | Checks batch rates and processing windows |

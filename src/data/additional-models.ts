@@ -14,7 +14,7 @@ function rate(
   };
 }
 
-const checkedOn = "2026-12-17";
+const checkedOn = "2026-12-18";
 
 const mistralSource = "https://docs.mistral.ai/inference/pricing";
 const deepseekSource = "https://api-docs.deepseek.com/quick_start/pricing/";

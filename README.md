@@ -3,7 +3,7 @@
 Costellume is an LLM cost optimizer for developers and founders. It estimates
 workload costs, compares model options and explains potential savings.
 
-Live deployment at https://credex-costellume.vercel.app/ (initial landing page).
+Live optimizer at https://credex-costellume.vercel.app/optimizer.
 
 ## Quick start
 
@@ -49,18 +49,35 @@ AI. With AI disabled or unavailable, manual entry still works.
 
 ## Decisions
 
-- Next.js keeps pages and API routes in one deployable project.
-- TypeScript and Zod validate workload data and model output.
-- Deterministic calculations make cost estimates reproducible.
-- Supabase counters coordinate rate and budget limits across instances.
-- Local browser storage preserves draft workloads without requiring login.
+- Next.js keeps pages and API routes in one deployment, at the cost of
+  sharing the framework's runtime conventions.
+- TypeScript and Zod catch invalid workload and AI data at boundaries.
+  Schema maintenance adds a small amount of duplication.
+- Deterministic calculations make estimates reproducible and testable.
+  Model quality remains a heuristic that needs evaluation.
+- Supabase counters coordinate limits across server instances. The API
+  fails closed when those checks are unavailable.
+- Browser-local storage preserves drafts without an account. Drafts
+  remain on that browser and do not sync between devices.
 
 ## Project documentation
 
 See `ARCHITECTURE.md`, `MODEL_TIERS.md`, `PRICING_SOURCES.md`,
 `PROMPTS.md` and `TESTS.md` for implementation details and assumptions.
+See `GTM.md`, `UNIT_ECONOMICS.md` and `METRICS.md` for the launch plan.
 
-Screenshots and the demo video will be added before submission.
+## Screenshots and walkthrough
+
+The screenshots show the deployed app on 2026-12-19. The walkthrough
+uses these screens to introduce the landing page, editor and estimate.
+
+[Watch the 15-second walkthrough](docs/media/costellume-walkthrough.mp4)
+
+![Costellume landing page](docs/media/landing.jpg)
+
+![Workload editor](docs/media/workload-editor.jpg)
+
+![Cost estimate and savings breakdown](docs/media/cost-estimate.jpg)
 
 ## Save, share and email reports
 

@@ -53,3 +53,52 @@ per million token-hours. Carbon supports implicit caching only.
 
 Flash promotional rates expire after December 31, 2026.
 Batch rates are recorded in the pricing catalogue.
+## Mistral
+
+Official sources https://docs.mistral.ai/inference/pricing and
+https://docs.mistral.ai/inference/batch-processing
+
+Checked 2026-12-18. Global standard prices in USD per 1M tokens.
+
+| Model ID | Input | Output | Cached input | Batch input / output |
+|---|---:|---:|---:|---:|
+| mistral-large-4-0 | $0.70 | $2.10 | $0.07 | $0.35 / $1.05 |
+| mistral-small-2603 | $0.15 | $0.60 | — | $0.075 / $0.30 |
+| ministral-3b-2512 | $0.10 | $0.10 | — | $0.05 / $0.05 |
+
+Batch uses the published 50% discount. No batch cache discount is
+assumed. Regional inference can cost more.
+
+## DeepSeek
+
+Official source https://api-docs.deepseek.com/quick_start/pricing/
+
+Checked 2026-12-18. Prices in USD per 1M tokens.
+
+| Model ID | Peak input | Peak output | Peak cache hit | Off-peak input / output / cache hit |
+|---|---:|---:|---:|---:|
+| deepseek-v4-pro | $1.32 | $3.96 | $0.044 | $0.66 / $1.98 / $0.022 |
+| deepseek-flash | $0.30 | $1.20 | $0.006 | $0.15 / $0.60 / $0.003 |
+
+The estimator uses peak rates because the form does not collect a
+schedule. The catalogue records off-peak rates for reference. No batch
+rate is assumed. Legacy Flash aliases resolve to the same model and are
+not counted as separate tiers.
+
+## Groq
+
+Official sources https://console.groq.com/docs/models,
+https://console.groq.com/docs/prompt-caching and
+https://console.groq.com/docs/batch
+
+Checked 2026-12-18. Prices in USD per 1M tokens.
+
+| Model ID | Input | Output | Cached input | Batch input / output |
+|---|---:|---:|---:|---:|
+| openai/gpt-oss-120b | $0.33 | $0.71 | $0.165 | $0.165 / $0.355 |
+| openai/gpt-oss-20b | $0.17 | $0.36 | $0.085 | $0.085 / $0.18 |
+
+Cached inputs receive a 50% discount on standard requests. Batch
+already receives a 50% discount and does not stack with caching.
+Groq offers batch windows from 24 hours to 7 days, so a 24-hour
+window is the shortest available. Completion is not guaranteed.
