@@ -92,6 +92,7 @@ manual entry.
               "deepseek-v4-pro",
               "deepseek-flash",
               "openai/gpt-oss-120b",
+              "qwen/qwen3.8-27b",
               "openai/gpt-oss-20b",
               null
             ]

@@ -55,9 +55,11 @@ Run TypeScript with `npm run typecheck`, ESLint with `npm run lint` and the prod
 | Rejects a model belonging to a different provider | Checks provider/model pairing |
 | Restores multiple drafts and rejects corrupted or duplicate data | Validates saved browser drafts |
 
-## Remaining coverage
+## Further verification
 
-Add tests for optimization lever interactions and double counting, task quality filtering, LLM output validation and failure handling, AI budget enforcement, and public report privacy.
+The automated suite checks deterministic behavior with mocked external
+services. Verify real provider credentials and delivery on the deployed app
+when preparing a release.
 
 ## Deterministic optimizer
 
@@ -69,6 +71,7 @@ Run `npm test -- src/lib/cost-engine/optimizer.test.ts`.
 |---|---|
 | Applies each lever to the remaining cost without double counting | Verifies the sum of savings equals the total reduction |
 | Does not route or downgrade a frontier workload to smaller tiers | Respects frontier requirements |
+| Does not route a workload whose current model is below the required tier | Avoids recommending a further quality downgrade |
 | Uses batch alone when the provider has no batch cache rate | Chooses the cheaper non-stacked option |
 | Does not claim caching savings for a single request | Accounts for cache creation |
 | Charges cache writes and storage before claiming savings | Rejects uneconomic caching |
@@ -110,18 +113,25 @@ Run `npm test -- src/lib/intake`.
 
 ## Saved reports and contact capture
 
-**Test file** \`src/lib/reports/reports.test.ts\`
+**Test file** `src/lib/reports/reports.test.ts`
+
+Run `npm test -- src/lib/reports/reports.test.ts`.
 
 | Test | Coverage |
 |---|---|
-| Validates public snapshots and rejects private fields | Checks the public data boundary |
-| Requires valid email and publishing consent | Checks the lead form contract |
-| Recalculates before storage and sends the link afterward | Checks server-side estimates and delivery order |
-| Denies requests when the shared limit is reached | Prevents excess email and storage |
-| Returns the link if email acceptance is unconfirmed | Handles provider failures |
-| Rejects invalid origins, oversized bodies and unknown models | Checks request validation |
-| Reads only validated snapshots and handles missing reports | Checks public retrieval |
-| Requires a trusted production origin | Protects emailed links |
+| Contains validated workloads and server-calculated estimates only | Checks public snapshot shape |
+| Rejects private fields, unknown models and oversized quantities | Checks public data boundaries |
+| Requires consent and an email, and accepts only safe slugs | Validates lead input |
+| Stores a recomputed snapshot before sending a link and hashes rate-limit identifiers | Checks storage order and IP privacy |
+| Does not send when the shared rate limit denies the request | Enforces abuse limits |
+| Returns the saved link when email delivery is unconfirmed | Handles email failures |
+| Fails closed for missing configuration, cross-origin requests and invalid input | Protects the report endpoint |
+| Names failed configuration checks without exposing values | Keeps secrets private |
+| Rejects oversized bodies and unknown models before storage | Bounds submitted data |
+| Rejects follow-up interests that do not match the calculated savings | Validates follow-up eligibility |
+| Reads only the snapshot and validates stored data | Protects public retrieval |
+| Distinguishes missing, invalid and unavailable reports | Handles retrieval failures |
+| Requires a trusted origin for production report links | Protects emailed URLs |
 
 The SQL migration was also exercised in a local PostgreSQL-compatible test
 engine for rate limits and role permissions. A production build was checked
@@ -134,9 +144,12 @@ Configuration errors identify failed checks without revealing secret values.
 
 **Test file** `src/data/additional-models.test.ts`
 
+Run `npm test -- src/data/additional-models.test.ts`.
+
 | Test | Coverage |
 |---|---|
 | Includes all six providers and the priced Mistral tiers | Checks catalogue coverage |
 | Records Mistral standard and batch rates without assumed cache stacking | Checks published rates |
 | Keeps DeepSeek peak and off-peak prices separate | Checks price schedules |
 | Does not stack Groq batch and cache discounts | Checks batch rates and processing windows |
+| Records the Groq preview mid-tier without unsupported discounts | Checks preview pricing and availability assumptions |

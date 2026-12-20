@@ -84,6 +84,15 @@ export const additionalModels: ModelPricing[] = [
   },
   {
     provider: "groq",
+    id: "qwen/qwen3.8-27b",
+    label: "Qwen 3.8 27B on Groq (preview)",
+    size: "mid",
+    standard: { short: rate(0.8, 4) },
+    sourceUrl: groqSource,
+    checkedOn: "2026-12-20",
+  },
+  {
+    provider: "groq",
     id: "openai/gpt-oss-20b",
     label: "GPT OSS 20B on Groq",
     size: "small",

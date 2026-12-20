@@ -48,3 +48,14 @@ if (-not (Select-String -Path BUILD_LOG.md -Pattern '^## Day 3\b' -Quiet)) {
 **Tomorrow:** Verify remaining submission requirements and deployment.
 '@ | Add-Content BUILD_LOG.md -Encoding utf8
 }
+## Day 4 — 2026-12-20
+
+**Hours worked:** 4
+
+**Shipped today:** Fixed a quality-tier routing edge case, added Groq preview pricing, updated test documentation and drafted RETRO.md. All 67 tests, lint, typecheck and production build passed.
+
+**Learned:** Quality checks must also apply when the current model is below the requested tier.
+
+**Stuck on:** DeepSeek lacks a verified third priced tier.
+
+**Tomorrow:** Verify CI, deployment and remaining submission requirements.

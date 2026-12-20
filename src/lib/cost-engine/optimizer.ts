@@ -148,7 +148,9 @@ export function optimiseLine(line: Workload, catalogue: ModelPricing[] = modelPr
 
   let segments: Segment[] = [{ model: selected, fraction: 1 }];
   let routedModel: string | undefined;
-  if (supportsEasyRouting(validated.task, validated.quality) && validated.inputTokens <= ALTERNATIVE_INPUT_LIMIT) {
+  if (supportsEasyRouting(validated.task, validated.quality) &&
+    meetsTier(selected, validated.task, validated.quality) &&
+    validated.inputTokens <= ALTERNATIVE_INPUT_LIMIT) {
     const small = catalogue
       .filter((model) => model.size === "small" && model.id !== selected.id &&
         !!ratesFor(model, validated.inputTokens, false))

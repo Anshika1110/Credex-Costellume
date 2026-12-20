@@ -24,6 +24,14 @@ describe("additional provider pricing", () => {
     expect(pro?.batch).toBeUndefined();
   });
 
+  it("records the Groq preview mid-tier without unsupported discounts", () => {
+    const qwen = additionalModels.find((model) => model.id === "qwen/qwen3.8-27b");
+    expect(qwen?.size).toBe("mid");
+    expect(qwen?.standard.short).toEqual({ input: 0.8, output: 4 });
+    expect(qwen?.batch).toBeUndefined();
+    expect(qwen?.sourceUrl).toBe("https://console.groq.com/docs/models");
+  });
+
   it("does not stack Groq batch and cache discounts", () => {
     const groq = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"].map((id) => {
       const model = additionalModels.find((item) => item.provider === "groq" && item.id === id);

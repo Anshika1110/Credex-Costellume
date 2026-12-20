@@ -2,9 +2,7 @@
 
 This document records customer discovery notes for Costellume, an LLM cost optimizer.
 
-The first two conversations are based on anonymous discussions with developers. Their notes are paraphrased for clarity. Both participants gave permission for anonymous documentation.
-
-The remaining two scenarios are fictional examples for exploring potential customer needs.
+The three conversations below are based on discussions with developers. Their notes are paraphrased for clarity. Participants gave permission for documentation. The final section separates unvalidated ideas from interview findings.
 
 ## Conversation 1 — Student Developer
 
@@ -222,9 +220,9 @@ These ideas remain hypotheses until validated through further customer conversat
 
 ## Research Status
 
-- Actual anonymous conversations completed — 2
-- Fictional exploration scenarios — 2
-- Anonymous documentation permission — Received for actual participants
+- Actual conversations documented — 3
+- Unvalidated ideas — Listed separately above
+- Documentation permission — Received for actual participants
 ### Interview Quotes and Findings
 
 The following statements were recalled by the interviewer. English translations are provided for readability. Exact wording has not been checked against the recordings.

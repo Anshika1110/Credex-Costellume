@@ -102,3 +102,8 @@ Cached inputs receive a 50% discount on standard requests. Batch
 already receives a 50% discount and does not stack with caching.
 Groq offers batch windows from 24 hours to 7 days, so a 24-hour
 window is the shortest available. Completion is not guaranteed.
+
+Checked 2026-12-20. Groq also lists `qwen/qwen3.8-27b` in preview
+at $0.80 input and $4.00 output per 1M tokens. See the
+[Groq model page](https://console.groq.com/docs/model/qwen/qwen3.8-27b).
+No cache or batch discount is assumed for this model.

@@ -42,15 +42,15 @@ The average input may hide individual requests with longer contexts.
 | DeepSeek V4 Pro | Flagship | Higher-capability reasoning option, [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing/) |
 | DeepSeek V4.1 Flash | Small | Lower-cost general option, [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing/) |
 | GPT OSS 120B on Groq | Flagship | Larger open-weight reasoning model, [Groq model guide](https://console.groq.com/docs/model/openai/gpt-oss-120b) |
+| Qwen 3.8 27B on Groq | Mid | General-purpose reasoning and coding, [Groq preview model guide](https://console.groq.com/docs/model/qwen/qwen3.8-27b) |
 | GPT OSS 20B on Groq | Small | Smaller open-weight model, [Groq model guide](https://console.groq.com/docs/model/openai/gpt-oss-20b) |
 
-DeepSeek and Groq currently have two priced entries each in this catalogue.
-DeepSeek lists two distinct models on its pricing page; legacy Flash
-aliases resolve to the same model. Groq lists Llama 3.3 70B as an
-enterprise model with contact-sales pricing, so its cost cannot be
-estimated from a public token price. Add a middle tier when a distinct
-supported model and public price can be verified. This leaves the
-three-tier requirement incomplete for these two providers.
+The Groq Qwen entry is a preview model and may be discontinued. Its mid-tier
+placement is a planning judgment based on size and intended use, not a
+measured ranking against GPT OSS. Its batch and cache discounts are not
+assumed. DeepSeek lists two distinct models on its pricing page; legacy
+Flash aliases resolve to the same model. Its mid-tier remains unavailable
+until a distinct model with public pricing can be verified.
 
 ## Calculation assumptions
 
@@ -63,6 +63,8 @@ without increasing the current model's cost. It then considers routing
 20% of easy chat, classification or summarisation traffic to a smaller
 model when quality permits. This assumes that an application can identify
 those easy requests. Frontier, code, RAG and agentic workloads are not routed.
+Routing is skipped when the selected model falls below the requested
+quality tier and no cheaper qualifying replacement is available.
 
 Caching is estimated on the remaining traffic using up to 90% prefix
 cache hits, with at least one request-equivalent for each cache write.

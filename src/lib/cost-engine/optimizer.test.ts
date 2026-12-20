@@ -54,6 +54,18 @@ describe("deterministic optimizer", () => {
     expect(result.options.map((option) => option.id)).toEqual(["large"]);
   });
 
+  it("does not route a workload whose current model is below the required tier", () => {
+    const current = model("current-small", "small", 1);
+    const cheaper = model("cheaper-small", "small", 0.1);
+    const qualifying = model("qualifying-mid", "mid", 10);
+    const result = optimiseLine({ ...line, model: current.id }, [current, cheaper, qualifying]);
+    expect(result.recommendedModel).toBe(current.label);
+    expect(result.reason).toContain("below the estimated quality tier");
+    expect(result.routedModel).toBeUndefined();
+    expect(result.savings.routing).toBe(0);
+    expect(result.options.map((option) => option.id)).toEqual([qualifying.id]);
+  });
+
   it("uses batch alone when the provider has no batch cache rate", () => {
     const noStack = {
       ...flagship,
