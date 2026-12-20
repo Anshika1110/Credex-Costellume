@@ -1,3 +1,4 @@
+import { isSameOrigin } from "../http/origin";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import { z } from "zod";
@@ -113,8 +114,7 @@ export async function handleIntake(request: Request, deps: Dependencies): Promis
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
     return reply(415, "Send a JSON description.");
   }
-  const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) {
+  if (!isSameOrigin(request, deps.env)) {
     return reply(403, "This request is not allowed.");
   }
   let input: z.infer<typeof requestSchema>;

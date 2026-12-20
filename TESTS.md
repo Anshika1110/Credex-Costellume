@@ -49,6 +49,7 @@ Run TypeScript with `npm run typecheck`, ESLint with `npm run lint` and the prod
 
 | Test | Coverage |
 |---|---|
+| Allocates an unused ID after restoring or removing workloads | Avoids duplicate workload IDs |
 | Converts valid form values to typed workloads | Converts numeric form strings |
 | Rejects blank numbers instead of treating them as zero | Requires numeric entries |
 | Rejects invalid requests and percentages | Checks form constraints |
@@ -153,3 +154,27 @@ Run `npm test -- src/data/additional-models.test.ts`.
 | Keeps DeepSeek peak and off-peak prices separate | Checks price schedules |
 | Does not stack Groq batch and cache discounts | Checks batch rates and processing windows |
 | Records the Groq preview mid-tier without unsupported discounts | Checks preview pricing and availability assumptions |
+
+
+## Estimate API and request boundaries
+
+Run `npm test -- src/lib/estimate src/lib/http`.
+
+### `src/lib/estimate/server.test.ts`
+
+| Test | Coverage |
+|---|---|
+| Returns the same deterministic report as the cost engine | Verifies the API response |
+| Rejects cross-origin requests and non-JSON content | Checks request boundaries |
+| Rejects malformed JSON and unknown fields | Checks strict validation |
+| Rejects empty, excessive and out-of-range workloads | Enforces workload limits |
+| Rejects an unknown model or mismatched provider | Verifies catalogue membership |
+| Limits streamed request bodies even without a content-length header | Bounds input size |
+
+### `src/lib/http/origin.test.ts`
+
+| Test | Coverage |
+|---|---|
+| Accepts the actual loopback host when Next normalizes the URL | Checks local development |
+| Rejects different hosts, schemes and malformed origins | Checks origin isolation |
+| Accepts HTTPS termination on Vercel only | Checks trusted proxy handling |

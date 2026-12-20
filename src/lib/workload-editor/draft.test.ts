@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   createDraft,
+  nextDraftId,
   modelsForProvider,
   restoreDrafts,
   validateDrafts,
 } from "./draft";
 
 describe("workload editor drafts", () => {
+  it("allocates an unused ID after restoring or removing workloads", () => {
+    expect(nextDraftId([createDraft("workload-1"), createDraft("workload-3")])).toBe("workload-2");
+  });
+
   it("converts valid form values to typed workloads", () => {
     const result = validateDrafts([createDraft("one")]);
     expect(result.success).toBe(true);

@@ -33,7 +33,8 @@ flowchart TD
     Guard --> LLM[LLM provider]
     LLM --> Review[Validate and review inputs]
     Review --> Form
-    Form --> Engine[Deterministic cost engine]
+    Form --> Estimate[Estimate API]
+    Estimate --> Engine[Deterministic cost engine]
     Engine --> Prices[Pricing catalogue]
     Engine --> Results[Results dashboard]
     Results --> Reports[Report API]
@@ -50,10 +51,12 @@ pricing catalogue, automated tests and CI configuration are in place.
 The initial landing page is deployed at
 https://credex-costellume.vercel.app/.
 
-The workload editor supports multiple lines, schema validation and
-browser-local draft persistence. The deterministic optimizer calculates
-estimated model, routing, cache, batch and commitment savings and shows
-a local results breakdown. Plain-English intake is available when its
+The workload editor supports multiple lines, schema validation, an
+illustrative sample, draft restoration and browser-local persistence.
+The estimate endpoint validates the submitted workloads and runs the
+deterministic optimizer on the server. The browser validates the returned
+report before displaying model, routing, cache, batch and commitment savings.
+The endpoint does not require an LLM or external service. Plain-English intake is available when its
 server-side configuration and budget guard are enabled. The report API
 stores snapshots and private contacts in Supabase and requests email
 delivery through Resend.
@@ -65,8 +68,10 @@ delivery through Resend.
    checks rate limits and reserves the maximum possible AI cost.
 3. The LLM extracts structured workload fields.
 4. Zod validates the response. The visitor reviews inferred fields.
-5. The cost engine calculates spending and eligible savings.
-6. The results page explains the recommendations.
+5. The browser submits reviewed workloads to `/api/estimate`. The server
+   validates the bounded JSON request and runs the cost engine.
+6. The browser validates the response and displays the recommendations.
+   Editing inputs cancels an in-flight estimate and clears stale results.
 7. The server recalculates and stores a public report snapshot.
 8. If the visitor supplies an email, the lead is stored privately
    and a transactional report link is sent.

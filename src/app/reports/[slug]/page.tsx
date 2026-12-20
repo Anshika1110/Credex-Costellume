@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import OptimizationResults from "@/components/optimization-results";
+import WorkspaceHeader from "@/components/workspace-header";
 import { readPublicReport } from "@/lib/reports/read";
 import { appOrigin } from "@/lib/reports/server";
 import "@/app/optimizer/optimizer.css";
@@ -48,12 +49,14 @@ async function ReportContent({ params }: Props) {
 }
 
 export default function PublicReportPage(props: Props) {
-  return <main className="we-page"><div className="we-container">
-    <Link className="we-back" href="/optimizer">← Create your own estimate</Link>
-    <p className="we-eyebrow">SHARED REPORT</p>
-    <h1>LLM cost report</h1>
+  return <div className="we-page"><WorkspaceHeader /><main className="we-container">
+    <div className="we-page-heading">
+      <Link className="we-back" href="/optimizer">← Create your own estimate</Link>
+      <p className="we-eyebrow">SHARED REPORT</p>
+      <h1>LLM cost report</h1>
+    </div>
     <Suspense fallback={<p role="status">Loading report…</p>}>
       <ReportContent {...props} />
     </Suspense>
-  </div></main>;
+  </main></div>;
 }

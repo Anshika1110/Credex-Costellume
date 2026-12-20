@@ -14,8 +14,11 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open http://localhost:3000/optimizer. Manual workload entry works without
-external accounts.
+Open http://localhost:3000/optimizer. Manual workload entry and the
+server-side estimate endpoint work without external accounts. The example
+button loads illustrative workloads and lets you restore your previous form.
+Estimates are calculated by `POST /api/estimate`; editing inputs clears
+outdated results.
 
 Run checks with `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`
 and `npm.cmd run build`.

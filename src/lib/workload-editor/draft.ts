@@ -75,6 +75,12 @@ export function createDraft(id: string): WorkloadDraft {
   };
 }
 
+export function nextDraftId(drafts: WorkloadDraft[]): string {
+  let index = 1;
+  while (drafts.some((draft) => draft.id === `workload-${index}`)) index += 1;
+  return `workload-${index}`;
+}
+
 export function restoreDrafts(raw: string | null): WorkloadDraft[] | null {
   if (!raw) return null;
   try {
@@ -129,10 +135,10 @@ export function validateDrafts(drafts: WorkloadDraft[]): DraftValidation {
       const label = fieldLabels[field];
       if (label) {
         errors[`${index}.${field}`] = field === "requests"
-          ? `${label} must be a positive whole number.`
+          ? `${label} must be a whole number from 1 to 1 billion.`
           : field.endsWith("Percent")
             ? `${label} must be between 0 and 100.`
-            : `${label} must be a non-negative number.`;
+            : `${label} must be between 0 and 10 million.`;
       } else {
         errors[`${index}.${field}`] = `Select a valid ${field}.`;
       }

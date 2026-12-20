@@ -1,3 +1,4 @@
+import { isSameOrigin } from "../http/origin";
 import { createHmac, randomBytes } from "node:crypto";
 import { z } from "zod";
 import {
@@ -52,8 +53,7 @@ export async function handleSaveReport(request: Request, deps: Dependencies): Pr
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
     return reply(415, "Send a JSON report.");
   }
-  const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return reply(403, "Request not allowed.");
+  if (!isSameOrigin(request, deps.env)) return reply(403, "Request not allowed.");
   let input: z.infer<typeof leadRequestSchema>;
   try {
     const parsed = leadRequestSchema.safeParse(await readReportJson(request));
