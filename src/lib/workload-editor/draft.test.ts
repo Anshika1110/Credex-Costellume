@@ -2,12 +2,20 @@ import { describe, expect, it } from "vitest";
 import {
   createDraft,
   nextDraftId,
+  pickerProvider,
   modelsForProvider,
   restoreDrafts,
   validateDrafts,
 } from "./draft";
 
 describe("workload editor drafts", () => {
+  it("keeps the chosen provider visible for a manually priced model", () => {
+    const draft = { ...createDraft("one"), provider: "custom" as const,
+      customProviderChoice: "openai" as const, customProvider: "OpenAI", model: "unlisted" };
+    expect(pickerProvider(draft)).toBe("openai");
+    expect(pickerProvider(restoreDrafts(JSON.stringify([draft]))![0])).toBe("openai");
+    expect(pickerProvider({ ...draft, customProviderChoice: undefined })).toBe("custom");
+  });
   it("allocates an unused ID after restoring or removing workloads", () => {
     expect(nextDraftId([createDraft("workload-1"), createDraft("workload-3")])).toBe("workload-2");
   });

@@ -1,164 +1,116 @@
-import { calculateMonthlyCost } from "@/lib/cost-engine/monthly-cost";
-import "./landing.css";
 import Link from "next/link";
+import LandingPreview from "@/components/landing-preview";
+import ProviderTicker from "@/components/provider-ticker";
+import WorkspaceHeader from "@/components/workspace-header";
+import { modelPricing } from "@/data/model-pricing";
+import { formatUsd } from "@/lib/format/currency";
+import { landingExamples } from "@/lib/preview/landing-examples";
+import { catalogueProviderSchema } from "@/lib/validation/workload";
+import { providerLabels } from "@/lib/workload-editor/draft";
+import "./landing.css";
 
-const current = calculateMonthlyCost({
-  requests: 100_000,
-  inputTokens: 1_000,
-  outputTokens: 500,
-  inputPricePerMillion: 2,
-  outputPricePerMillion: 8,
-});
-
-const optimized = calculateMonthlyCost({
-  requests: 100_000,
-  inputTokens: 1_000,
-  outputTokens: 500,
-  inputPricePerMillion: 0.8,
-  outputPricePerMillion: 3.2,
-});
-
-const savings = current - optimized;
-
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
+const steps = [
+  {
+    title: "Describe your workload",
+    text: "Enter your models and usage, or describe the work in plain English.",
+    path: "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-4 3v-3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z M7 10h10M7 14h6",
+  },
+  {
+    title: "Compare the options",
+    text: "Review model alternatives and the savings from caching, routing and batch.",
+    path: "M4 19h16M7 15v-4m5 4V5m5 10V8",
+  },
+  {
+    title: "Share your findings",
+    text: "Save a report with a private email and a shareable public link.",
+    path: "M8 12l8-5m-8 5 8 5M8 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm14-7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm0 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+  },
+];
 
 export default function Home() {
+  const examples = landingExamples();
+  const sample = examples[0];
+
   return (
-    <div className="cw-page">
-      <header className="cw-header">
-        <Link className="cw-brand" href="/" aria-label="Costellume home">
-          <span className="cw-logo" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none">
-              <path
-                d="M7 23V15M15 23V10M23 23V5"
-                stroke="currentColor"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          Costellume
-       </Link>
-
-        <nav className="cw-nav" aria-label="Main navigation">
-          <a href="#how-it-works">How it works</a>
-          <a className="cw-nav-link" href="#sample-report">
-            Sample report
-          </a>
-        </nav>
-      </header>
-
+    <div className="cs-page">
+      <WorkspaceHeader current="home" />
       <main>
-        <section className="cw-hero">
-          <div className="cw-hero-copy">
-            <p className="cw-eyebrow">LLM COST OPTIMIZER</p>
-            <h1>See where your AI budget goes.</h1>
-            <p className="cw-description">
-              Understand your LLM API spending and explore ways to
-              reduce costs while protecting the quality your workload needs.
+        <section className="cs-hero">
+          <div className="cs-hero-copy">
+            <p className="cs-eyebrow"><span aria-hidden="true" /> LLM COST OPTIMIZER</p>
+            <h1>See where your <span className="cs-hero-emphasis">AI budget goes.</span></h1>
+            <p className="cs-hero-description">
+              Turn your API usage into a clear cost comparison. Explore cheaper models,
+              caching and batch options for the work you already run.
             </p>
-
-            <div className="cw-actions">
-              <Link className="cw-primary" href="/optimizer">
+            <div className="cs-hero-actions">
+              <Link className="cs-button cs-button-primary" href="/optimizer">
                 Build a cost estimate <span aria-hidden="true">→</span>
               </Link>
-              <a className="cw-secondary" href="#sample-report">
-                Sample report
-              </a>
+              <a className="cs-button cs-button-secondary" href="#sample-report">Explore sample</a>
             </div>
-
-            <p className="cw-note">Free to explore · No account needed</p>
+            <p className="cs-hero-note"><span aria-hidden="true">✓</span> Free to explore · No account needed</p>
           </div>
-
-          <aside className="cw-preview" aria-label="Illustrative cost preview">
-            <p className="cw-preview-label">EXAMPLE SAVINGS</p>
-            <p className="cw-savings">{usd.format(savings)}</p>
-            <p className="cw-muted">Potential monthly savings</p>
-
-            <div className="cw-bar-group">
-              <div className="cw-bar-label">
-                <span>Current cost</span>
-                <strong>{usd.format(current)}</strong>
-              </div>
-              <div className="cw-track">
-                <div className="cw-bar cw-current" />
-              </div>
-
-              <div className="cw-bar-label">
-                <span>Alternative cost</span>
-                <strong>{usd.format(optimized)}</strong>
-              </div>
-              <div className="cw-track">
-                <div
-                  className="cw-bar cw-optimized"
-                  style={{ width: `${(optimized / current) * 100}%` }}
-                />
-              </div>
-            </div>
-
-            <p className="cw-preview-foot">
-              Illustrative prices and workload
-            </p>
-          </aside>
+          <LandingPreview examples={examples} />
         </section>
 
-        <section className="cw-section" id="how-it-works">
-          <p className="cw-eyebrow">THE PROCESS</p>
-          <h2>How Costellume works</h2>
+        <div className="cs-facts" aria-label="Costellume at a glance">
+          <div><strong>{modelPricing.length}</strong><span>priced models</span></div>
+          <div><strong>{new Set(modelPricing.map((model) => model.provider)).size}</strong><span>providers</span></div>
+          <div><strong>0</strong><span>sign-ups to estimate</span></div>
+        </div>
+        <ProviderTicker providers={catalogueProviderSchema.options.map((provider) => ({
+          name: providerLabels[provider],
+          count: modelPricing.filter((model) => model.provider === provider).length,
+        }))} />
 
-          <div className="cw-steps">
-            <article>
-              <span>01</span>
-              <h3>Describe your workload</h3>
-              <p>Enter your models, request volumes and token usage.</p>
-            </article>
-            <article>
-              <span>02</span>
-              <h3>Compare costs</h3>
-              <p>Explore model alternatives and pricing options.</p>
-            </article>
-            <article>
-              <span>03</span>
-              <h3>Review savings</h3>
-              <p>See estimated monthly and annual savings.</p>
-            </article>
+        <section className="cs-section" id="how-it-works">
+          <div className="cs-section-heading">
+            <div>
+              <p className="cs-eyebrow">THE PROCESS</p>
+              <h2>From workload to insight</h2>
+            </div>
+            <p>Three steps to a cost estimate you can inspect and share.</p>
+          </div>
+          <div className="cs-steps">
+            {steps.map((step, index) => (
+              <article className="cs-step" key={step.title}>
+                <div className="cs-step-top">
+                  <span className="cs-step-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={step.path} />
+                    </svg>
+                  </span>
+                  <span className="cs-step-number">0{index + 1}</span>
+                </div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </article>
+            ))}
           </div>
         </section>
 
-        <section className="cw-section cw-report" id="sample-report">
-          <p className="cw-eyebrow">SAMPLE REPORT</p>
-          <h2>Example cost comparison</h2>
-          <p>
-            This example uses 100,000 monthly requests with 1,000 input
-            tokens and 500 output tokens each. Prices are hypothetical.
-          </p>
-
-          <div className="cw-metrics">
-            <article>
-              <span>Current monthly cost</span>
-              <strong>{usd.format(current)}</strong>
-            </article>
-            <article>
-              <span>Alternative monthly cost</span>
-              <strong>{usd.format(optimized)}</strong>
-            </article>
-            <article>
-              <span>Annual savings</span>
-              <strong className="cw-green">{usd.format(savings * 12)}</strong>
-            </article>
+        <section className="cs-section" id="sample-report">
+          <div className="cs-sample">
+            <div>
+              <p className="cs-eyebrow">SAMPLE REPORT</p>
+              <h2>A closer look at the numbers</h2>
+              <p>For {sample.description.toLowerCase()}, the example compares the current bill with an optimised estimate.</p>
+              <Link className="cs-button cs-button-primary" href="/optimizer">Estimate your workload <span aria-hidden="true">→</span></Link>
+            </div>
+            <div className="cs-sample-metrics">
+              <div><span>Current monthly cost</span><strong>{formatUsd(sample.currentCost)}</strong></div>
+              <div><span>Optimised monthly cost</span><strong>{formatUsd(sample.optimisedCost)}</strong></div>
+              <div><span>Potential annual savings</span><strong>{formatUsd(sample.annualSavings)}</strong></div>
+            </div>
           </div>
-
-          <p className="cw-note">
-            A cheaper model needs quality evaluation before production use.
-          </p>
+          <p className="cs-sample-note">Illustrative estimates use the catalogue and assume a 20% commitment discount. Validate model quality and your actual pricing before switching.</p>
         </section>
       </main>
-
-      <footer className="cw-footer">Costellume · LLM Cost Optimizer</footer>
+      <footer className="cs-footer">
+        <span>Costellume · LLM Cost Optimizer</span>
+        <Link href="/optimizer">Open optimizer <span aria-hidden="true">→</span></Link>
+      </footer>
     </div>
   );
 }

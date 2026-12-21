@@ -47,6 +47,15 @@ describe("intake schema and review", () => {
     expect(draft.inferredFields).toContain("provider");
   });
 
+  it("sets output tokens to zero for input-only models and flags the change", () => {
+    const parsed = intakeOutputSchema.parse({ workloads: [{
+      ...line, provider: "openai", model: "text-embedding-3-small", outputTokens: 300,
+    }] });
+    const draft = intakeToDrafts(parsed)[0];
+    expect(draft.outputTokens).toBe("0");
+    expect(draft.inferredFields).toContain("outputTokens");
+  });
+
   it("rejects invalid numbers, empty lists and excessive lines", () => {
     expect(intakeOutputSchema.safeParse({ workloads: [{ ...line, batchPercent: 101 }] }).success).toBe(false);
     expect(intakeOutputSchema.safeParse({ workloads: [{ ...line, requests: -1 }] }).success).toBe(false);

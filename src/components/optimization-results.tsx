@@ -1,5 +1,6 @@
 import { levers, type Lever, type OptimisationReport } from "@/lib/cost-engine/optimizer";
 import { formatUsd } from "@/lib/format/currency";
+import CostFlow from "@/components/cost-flow";
 
 const labels: Record<Lever, string> = {
   downgrade: "Model change",
@@ -30,8 +31,9 @@ export default function OptimizationResults({ report, publicView = false }: { re
         <article className="we-result-savings"><span>Annual savings</span><strong>{formatUsd(report.annualSavings)}</strong></article>
       </div>
       <p className="we-result-highlight">
-        Estimated monthly savings {formatUsd(report.monthlySavings)}, including an assumed 20% Meterline discount.
+        Estimated monthly savings {formatUsd(report.monthlySavings)}, with a 20% commitment discount assumed where applicable.
       </p>
+      <div className="we-flow-wrap"><CostFlow currentCost={report.currentCost} savings={report.savings} /></div>
       {!publicView && report.monthlySavings > 1000 && (
         <p className="we-notice">
           <strong>Meterline opportunity</strong> — Committed capacity could add {formatUsd(report.savings.committed)} in monthly savings.
@@ -41,7 +43,7 @@ export default function OptimizationResults({ report, publicView = false }: { re
       {!publicView && report.monthlySavings < 50 && (
         <p className="we-notice">
           Savings are under $50 per month. Your workload may already be cost-efficient.
-          You can sign up for price-drop updates in the report form below.
+          You can register interest in price-drop updates in the report form below.
         </p>
       )}
       <div className="we-analysis-grid">
@@ -71,7 +73,7 @@ export default function OptimizationResults({ report, publicView = false }: { re
               <p><strong>Suggested model</strong> {line.recommendedModel}</p>
               <p>{line.reason}</p>
               {line.routedModel && <p>Assumes 20% of traffic can be routed to {line.routedModel}.</p>}
-              <p>Estimated monthly cost with commitment {formatUsd(line.optimisedCost)}</p>
+              <p>Estimated monthly cost {formatUsd(line.optimisedCost)}</p>
               {line.options.length > 0 && (
                 <>
                   <h5>Top eligible models at standard rates</h5>

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const providerSchema = z.enum([
+export const catalogueProviderSchema = z.enum([
   "openai",
   "anthropic",
   "google",
@@ -8,6 +8,8 @@ export const providerSchema = z.enum([
   "deepseek",
   "groq",
 ]);
+
+export const providerSchema = z.enum([...catalogueProviderSchema.options, "custom"]);
 
 export const taskSchema = z.enum([
   "chat",
@@ -24,6 +26,12 @@ export const qualitySchema = z.enum([
   "cheapest",
 ]);
 
+const customPricingSchema = z.object({
+  providerName: z.string().trim().min(1).max(80),
+  inputPerMillion: z.number().finite().min(0).max(1_000_000),
+  outputPerMillion: z.number().finite().min(0).max(1_000_000),
+}).strict();
+
 export const workloadSchema = z.object({
   provider: providerSchema,
   model: z.string().trim().min(1).max(128),
@@ -34,6 +42,14 @@ export const workloadSchema = z.object({
   quality: qualitySchema,
   repeatedPrefixPercent: z.number().min(0).max(100),
   batchPercent: z.number().min(0).max(100),
+  customPricing: customPricingSchema.optional(),
+}).superRefine((line, ctx) => {
+  if (line.provider === "custom" && !line.customPricing) {
+    ctx.addIssue({ code: "custom", path: ["customPricing"], message: "Enter your model's token prices." });
+  }
+  if (line.provider !== "custom" && line.customPricing) {
+    ctx.addIssue({ code: "custom", path: ["customPricing"], message: "Custom prices require a custom model." });
+  }
 });
 
 export const workloadsSchema = z.array(workloadSchema).min(1).max(50);

@@ -193,3 +193,21 @@ no paid API calls. GitHub Actions runs it after the production build.
 |---|---|
 | Rounds estimates to cents without changing the underlying value | Formats USD for display |
 | Shows positive amounts below one cent without implying they are zero | Preserves the distinction from zero |
+
+### `src/lib/preview/landing-examples.test.ts`
+
+| Test | Coverage |
+|---|---|
+| Provides distinct, labelled workloads for the preview selector | Checks example identity and labels |
+| Shows internally consistent costs from the deterministic engine | Checks monthly and annual totals |
+
+### Model picker and workload entry
+
+- Grouped model options cover all six providers and retain the current selection during searches.
+- Added model pricing tests cover standard, batch and cache settings for the new entries.
+
+### Expanded model catalogue
+
+Tests cover unique IDs and provider coverage, pricing metadata, input-only
+estimates, context limits, restricted models, and listings with other billing
+types. Intake tests check that input-only models use zero output tokens.

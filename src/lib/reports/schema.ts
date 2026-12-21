@@ -5,7 +5,7 @@ import { optimisationReportSchema } from "../cost-engine/report-schema";
 
 export const reportSlugSchema = z.string().regex(/^[A-Za-z0-9_-]{32}$/);
 export const spendBands = ["under-100", "100-999", "1000-9999", "10000-plus"] as const;
-const publicWorkload = workloadSchema.extend({
+const publicWorkload = workloadSchema.safeExtend({
   model: z.string().min(1).max(128),
   requests: z.number().int().positive().max(1_000_000_000),
   inputTokens: z.number().min(0).max(10_000_000),

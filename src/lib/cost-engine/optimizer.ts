@@ -127,6 +127,7 @@ function sumPlan(segments: Segment[], line: Workload, cache: boolean, batch: boo
 function eligibleModels(line: Workload, catalogue: ModelPricing[]): ModelPricing[] {
   // Limit recommendations to a conservative shared context size until per-model limits are recorded.
   return catalogue.filter((model) =>
+    !model.availability && !model.specialty &&
     line.inputTokens <= ALTERNATIVE_INPUT_LIMIT &&
     meetsTier(model, line.task, line.quality) &&
     !!ratesFor(model, line.inputTokens, false),
@@ -135,11 +136,25 @@ function eligibleModels(line: Workload, catalogue: ModelPricing[]): ModelPricing
 
 export function optimiseLine(line: Workload, catalogue: ModelPricing[] = modelPricing): LineEstimate {
   const validated = workloadSchema.parse(line);
-  const current = catalogue.find((model) => model.id === validated.model && model.provider === validated.provider);
+  const custom = validated.provider === "custom" ? validated.customPricing : undefined;
+  const current: ModelPricing | undefined = custom ? {
+    provider: "custom", id: validated.model,
+    label: `${custom.providerName} · ${validated.model}`,
+    size: "mid", specialty: true,
+    standard: { short: { input: custom.inputPerMillion, output: custom.outputPerMillion } },
+    sourceUrl: "", checkedOn: "",
+  } : catalogue.find((model) => model.id === validated.model && model.provider === validated.provider);
   if (!current) throw new RangeError("The current model is not in the pricing catalogue.");
 
+  if (current.contextWindowTokens !== undefined &&
+      validated.inputTokens + validated.outputTokens > current.contextWindowTokens) {
+    throw new RangeError("The token counts exceed this model's context window.");
+  }
+  if (current.inputOnly && validated.outputTokens !== 0) {
+    throw new RangeError("Input-only models require zero output tokens.");
+  }
   const currentCost = standardCost(current, validated, 1);
-  const candidates = eligibleModels(validated, catalogue)
+  const candidates = (current.specialty && !custom ? [] : eligibleModels(validated, catalogue))
     .map((model) => ({ model, cost: standardCost(model, validated, 1) }))
     .sort((a, b) => a.cost - b.cost || a.model.id.localeCompare(b.model.id));
   const best = candidates[0];
@@ -148,11 +163,11 @@ export function optimiseLine(line: Workload, catalogue: ModelPricing[] = modelPr
 
   let segments: Segment[] = [{ model: selected, fraction: 1 }];
   let routedModel: string | undefined;
-  if (supportsEasyRouting(validated.task, validated.quality) &&
+  if (!selected.availability && !selected.specialty && supportsEasyRouting(validated.task, validated.quality) &&
     meetsTier(selected, validated.task, validated.quality) &&
     validated.inputTokens <= ALTERNATIVE_INPUT_LIMIT) {
     const small = catalogue
-      .filter((model) => model.size === "small" && model.id !== selected.id &&
+      .filter((model) => !model.availability && !model.specialty && model.size === "small" && model.id !== selected.id &&
         !!ratesFor(model, validated.inputTokens, false))
       .map((model) => ({ model, cost: standardCost(model, validated, 1) }))
       .sort((a, b) => a.cost - b.cost || a.model.id.localeCompare(b.model.id))[0];
@@ -171,7 +186,7 @@ export function optimiseLine(line: Workload, catalogue: ModelPricing[] = modelPr
   if (![currentCost, selectedCost, routedCost, cachedCost, batchCost].every(Number.isFinite)) {
     throw new RangeError("Cost exceeds the supported range.");
   }
-  const committedCost = batchCost * (1 - COMMITTED_DISCOUNT);
+  const committedCost = selected.specialty ? batchCost : batchCost * (1 - COMMITTED_DISCOUNT);
   const savings: Savings = {
     downgrade: Math.max(0, currentCost - selectedCost),
     routing: Math.max(0, selectedCost - routedCost),
@@ -194,9 +209,15 @@ export function optimiseLine(line: Workload, catalogue: ModelPricing[] = modelPr
         : "Highest estimated capability tier. Typically costs more.",
   }));
 
-  const reason = selected.id !== current.id
-    ? "Lowest standard-price model meeting the task's estimated quality tier. Evaluate output quality before switching."
-    : !meetsTier(current, validated.task, validated.quality)
+  const reason = selected !== current
+    ? custom
+      ? "Your baseline uses your supplied prices. The suggested catalogue model meets the task's estimated tier; verify quality and availability before switching."
+      : "Lowest standard-price model meeting the task's estimated quality tier. Evaluate output quality before switching."
+    : custom
+      ? "This estimate uses your supplied token prices. Custom models have no verified quality or discount information."
+      : current.specialty
+      ? "This specialized model is estimated on its own. General-purpose substitutions are not evaluated."
+      : !meetsTier(current, validated.task, validated.quality)
       ? "The current model falls below the estimated quality tier. No cheaper qualifying alternative was found."
       : candidates.length === 0
         ? "No alternative meets the current tier and conservative context limit."

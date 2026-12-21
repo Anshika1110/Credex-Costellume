@@ -1,5 +1,6 @@
 import type { Provider } from "@/lib/validation/workload";
 import { additionalModels } from "./additional-models";
+import { expandedModels } from "./expanded-models";
 
 type TokenRates = {
   input: number;
@@ -40,6 +41,10 @@ export type ModelPricing = {
   cacheStoragePerMillionTokenHour?: number;
   implicitCacheOnly?: boolean;
   pricingReviewBy?: string;
+  availability?: "preview" | "restricted" | "deprecated";
+  specialty?: boolean;
+  inputOnly?: "embedding" | "decision" | "moderation";
+  contextWindowTokens?: number;
 
   sourceUrl: string;
   checkedOn: string;
@@ -136,6 +141,23 @@ export const modelPricing: ModelPricing[] = [
   },
   {
     provider: "openai",
+    id: "gpt-6.1-terra",
+    label: "GPT-6.1 Terra",
+    size: "mid",
+    longContextAbove: 272_000,
+    standard: {
+      short: rates(1, 5, 0.05, 1.25, 2.5),
+      long: rates(2, 7.5, 0.1, 2.5, 5),
+    },
+    batch: {
+      short: rates(0.5, 2.5, 0.025, 0.625, 1.25),
+      long: rates(1, 3.75, 0.05, 1.25, 2.5),
+    },
+    sourceUrl: openaiSourceUrl,
+    checkedOn: "2026-12-21",
+  },
+  {
+    provider: "openai",
     id: "gpt-6-luna",
     label: "GPT-6 Luna",
     size: "small",
@@ -225,10 +247,32 @@ export const modelPricing: ModelPricing[] = [
       short: geminiRates(4, 20, 0.2),
     },
     batch: {
-      short: geminiRates(2, 10, 0.2),
+      short: geminiRates(2, 10, 0.1),
     },
     sourceUrl: geminiSourceUrl,
     checkedOn,
+  },
+  {
+    provider: "google",
+    id: "gemini-4-neon",
+    label: "Gemini 4 Neon",
+    size: "flagship",
+    implicitCacheOnly: true,
+    standard: { short: geminiRates(3, 15, 0.15) },
+    batch: { short: geminiRates(1.5, 7.5, 0.075) },
+    sourceUrl: geminiSourceUrl,
+    checkedOn: "2026-12-21",
+  },
+  {
+    provider: "google",
+    id: "gemini-4-hydrogen",
+    label: "Gemini 4 Hydrogen",
+    size: "mid",
+    implicitCacheOnly: true,
+    standard: { short: geminiRates(1.5, 7.5, 0.075) },
+    batch: { short: geminiRates(0.75, 3.75, 0.0375) },
+    sourceUrl: geminiSourceUrl,
+    checkedOn: "2026-12-21",
   },
   {
     provider: "google",
@@ -241,7 +285,7 @@ export const modelPricing: ModelPricing[] = [
       short: geminiRates(0.75, 3.75, 0.075),
     },
     batch: {
-      short: geminiRates(0.375, 1.875, 0.075),
+      short: geminiRates(0.375, 1.875, 0.0375),
     },
     sourceUrl: geminiSourceUrl,
     checkedOn,
@@ -256,7 +300,7 @@ export const modelPricing: ModelPricing[] = [
       short: geminiRates(0.3, 2.5, 0.03),
     },
     batch: {
-      short: geminiRates(0.15, 1.25, 0.03),
+      short: geminiRates(0.15, 1.25, 0.015),
     },
     sourceUrl: geminiSourceUrl,
     checkedOn,
@@ -264,4 +308,5 @@ export const modelPricing: ModelPricing[] = [
 
   // Mistral, DeepSeek and Groq
   ...additionalModels,
+  ...expandedModels,
 ];

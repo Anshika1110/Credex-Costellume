@@ -28,12 +28,15 @@ The average input may hide individual requests with longer contexts.
 |---|---|---|
 | GPT-6.3 Astra | Flagship | Complex reasoning and coding, [OpenAI model selection](https://developers.openai.com/api/docs/guides/model-selection) |
 | GPT-6.2 Sol | Mid | General-purpose coding and agent work, [OpenAI model catalogue](https://developers.openai.com/api/docs/models) |
+| GPT-6.1 Terra | Mid | Balanced reasoning and coding, [OpenAI model guide](https://developers.openai.com/api/docs/models/gpt-6.1-terra) |
 | GPT-6 Luna | Small | Focused high-volume tasks, [model guide](https://developers.openai.com/api/docs/models/gpt-6-luna) |
 | Claude Fable 5.2 | Flagship | Demanding reasoning and long-horizon work, [Claude model overview](https://platform.claude.com/docs/en/models/overview) |
 | Claude Opus 5.5 | Flagship | Long-running coding and knowledge work, [Claude model overview](https://platform.claude.com/docs/en/models/overview) |
 | Claude Sonnet 5.5 | Mid | Balanced intelligence and speed, [Claude model overview](https://platform.claude.com/docs/en/models/overview) |
 | Claude Haiku 5.5 | Small | Classification and extraction, [Claude model overview](https://platform.claude.com/docs/en/models/overview) |
 | Gemini 4 Carbon | Flagship | Complex reasoning and agents, [Gemini pricing and model descriptions](https://ai.google.dev/gemini-api/docs/pricing) |
+| Gemini 4 Neon | Flagship | Frontier reasoning for complex work, [Gemini pricing and model descriptions](https://ai.google.dev/gemini-api/docs/pricing) |
+| Gemini 4 Hydrogen | Mid | Efficient everyday coding and agents, [Gemini pricing and model descriptions](https://ai.google.dev/gemini-api/docs/pricing) |
 | Gemini 3.8 Flash | Mid | Fast complex workflows, [Gemini pricing and model descriptions](https://ai.google.dev/gemini-api/docs/pricing) |
 | Gemini 3.5 Flash-Lite | Small | High-volume simple processing, [Gemini pricing and model descriptions](https://ai.google.dev/gemini-api/docs/pricing) |
 | Mistral Large 4 | Flagship | Broad reasoning and agentic tasks, [Mistral model selection](https://docs.mistral.ai/inference/model-selection) |
@@ -83,3 +86,11 @@ Finally, the hypothetical Meterline commitment discounts the remaining
 eligible token cost by 20%. This assumes all remaining charges qualify.
 Each lever reports the difference between consecutive stages. Estimates
 are not invoices or guaranteed savings.
+
+## Expanded catalogue
+
+The tiers in the catalogue are editorial starting points for comparison.
+They do not establish equivalent quality. Preview, restricted, deprecated
+and specialised models are excluded from automatic alternatives. Input-only
+embedding, decision and moderation APIs are estimated separately with zero
+output tokens. Validate task quality and provider access before switching.

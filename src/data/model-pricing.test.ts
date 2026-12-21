@@ -52,7 +52,9 @@ describe("model pricing catalogue", () => {
     };
 
     for (const model of modelPricing) {
-      expect(model.sourceUrl).toBe(sources[model.provider]);
+      const modelPage = model.provider === "openai" &&
+        model.sourceUrl === `https://developers.openai.com/api/docs/models/${model.id}`;
+      expect(model.sourceUrl === sources[model.provider] || modelPage).toBe(true);
       expect(model.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
@@ -89,7 +91,7 @@ describe("model pricing catalogue", () => {
 
     expect(flash?.standard.short.input).toBe(0.75);
     expect(flash?.batch?.short.output).toBe(1.875);
-    expect(flash?.batch?.short.cacheRead).toBe(0.075);
+    expect(flash?.batch?.short.cacheRead).toBe(0.0375);
     expect(flash?.cacheStoragePerMillionTokenHour).toBe(0.5);
     expect(flash?.pricingReviewBy).toBe("2026-12-31");
   });
@@ -113,5 +115,16 @@ describe("model pricing catalogue", () => {
       min: 24,
       max: 168,
     });
+  });
+  it("records the added OpenAI and Gemini model rates", () => {
+    const terra = modelPricing.find((model) => model.id === "gpt-6.1-terra");
+    const neon = modelPricing.find((model) => model.id === "gemini-4-neon");
+    const hydrogen = modelPricing.find((model) => model.id === "gemini-4-hydrogen");
+    expect(terra?.standard.short.input).toBe(1);
+    expect(terra?.standard.long?.output).toBe(7.5);
+    expect(neon?.standard.short.output).toBe(15);
+    expect(hydrogen?.batch?.short.input).toBe(0.75);
+    expect(neon?.implicitCacheOnly).toBe(true);
+    expect(hydrogen?.implicitCacheOnly).toBe(true);
   });
 });

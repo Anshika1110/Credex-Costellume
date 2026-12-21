@@ -13,10 +13,10 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const savings = formatUsd(result.snapshot.estimate.monthlySavings);
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column",
-      justifyContent: "center", padding: 72, background: "#f0f5f1", color: "#14251f",
+      justifyContent: "center", padding: 72, background: "#f0f7fb", color: "#142d40",
       fontFamily: "sans-serif" }}>
-      <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: "#165c43" }}>Costellume</div>
-      <div style={{ display: "flex", marginTop: 32, fontSize: 72, fontWeight: 700, color: "#165c43" }}>{savings}</div>
+      <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: "#006b96" }}>Costellume</div>
+      <div style={{ display: "flex", marginTop: 32, fontSize: 72, fontWeight: 700, color: "#006b96" }}>{savings}</div>
       <div style={{ display: "flex", fontSize: 34 }}>Estimated monthly savings</div>
     </div>,
     size,

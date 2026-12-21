@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  providerSchema,
   qualitySchema,
   taskSchema,
   type Provider,
   type Workload,
 } from "@/lib/validation/workload";
+import ModelPicker, { ModelProviderPicker } from "@/components/model-picker";
+import ModelDirectory from "@/components/model-directory";
+import { findPricedModel } from "@/lib/workload-editor/model-options";
 import OptimizationResults from "@/components/optimization-results";
 import PlainEnglishIntake from "@/components/plain-english-intake";
 import SaveReport from "@/components/save-report";
@@ -16,7 +18,7 @@ import { estimateResponseSchema } from "@/lib/cost-engine/report-schema";
 import {
   createDraft,
   nextDraftId,
-  modelsForProvider,
+  pickerProvider,
   providerLabels,
   qualityLabels,
   restoreDrafts,
@@ -35,8 +37,26 @@ const numericFields = [
   { key: "batchPercent", label: "Requests that can wait 24 hours (%)", max: 100, step: "any" },
 ] as const;
 
+function GuideContent() {
+  return (
+    <>
+      <h2>From inputs to insights</h2>
+      <ol>
+        <li><strong>Describe</strong><span>Use plain English or enter each workload manually.</span></li>
+        <li><strong>Review</strong><span>Check models, token counts and any inferred fields.</span></li>
+        <li><strong>Compare</strong><span>Calculate savings and share a report when ready.</span></li>
+      </ol>
+      <div className="we-guide-note">
+        <strong>How estimates work</strong>
+        <p>Prices are in USD. Model quality, cache hits and commitment discounts are assumptions to validate.</p>
+      </div>
+    </>
+  );
+}
+
 export default function WorkloadEditor() {
   const [drafts, setDrafts] = useState<WorkloadDraft[]>(() => [createDraft("initial")]);
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set());
   const [loaded, setLoaded] = useState(false);
   const [storageUnavailable, setStorageUnavailable] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -52,7 +72,10 @@ export default function WorkloadEditor() {
       if (!active) return;
       try {
         const saved = restoreDrafts(window.localStorage.getItem(storageKey));
-        if (saved) setDrafts(saved);
+        if (saved) {
+          setDrafts(saved);
+          setCollapsedIds(new Set(saved.slice(1).map((draft) => draft.id)));
+        }
       } catch {
         setStorageUnavailable(true);
       }
@@ -98,13 +121,62 @@ export default function WorkloadEditor() {
   }
 
   function changeProvider(id: string, provider: Provider) {
-    const draft = drafts.find((item) => item.id === id);
     updateDraft(id, {
-      provider,
-      model: modelsForProvider(provider)[0]?.id ?? "",
-      ...(draft?.inferredFields ? {
-        inferredFields: [...draft.inferredFields.filter((field) => field !== "provider" && field !== "model"), "model"],
-      } : {}),
+      provider, model: "", customProviderChoice: undefined, customProvider: "",
+      customInputPrice: "", customOutputPrice: "",
+    });
+  }
+
+  function changeModel(id: string, modelId: string, provider: Provider, customName = "") {
+    if (!modelId) {
+      updateDraft(id, {
+        provider, model: "", customProviderChoice: undefined, customProvider: "",
+        customInputPrice: "", customOutputPrice: "",
+      });
+      return;
+    }
+    if (modelId === "__custom__") {
+      updateDraft(id, {
+        provider: "custom", model: customName.trim().slice(0, 128),
+        customProviderChoice: provider === "custom" ? undefined : provider,
+        customProvider: provider === "custom" ? "" : providerLabels[provider],
+        customInputPrice: "", customOutputPrice: "",
+      });
+      return;
+    }
+    const model = findPricedModel(modelId);
+    if (model && model.provider === provider) updateDraft(id, {
+      provider: model.provider, model: model.id,
+      customProviderChoice: undefined, customProvider: "", customInputPrice: "", customOutputPrice: "",
+      ...(model.inputOnly ? { outputTokens: "0" } : {}),
+    });
+  }
+
+  function expandDraft(id: string) {
+    setCollapsedIds((current) => {
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
+  }
+
+  function toggleDraft(id: string) {
+    setCollapsedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function expandErrors(fieldErrors: Record<string, string>) {
+    setCollapsedIds((current) => {
+      const next = new Set(current);
+      for (const key of Object.keys(fieldErrors)) {
+        const index = Number(key.split(".")[0]);
+        if (Number.isInteger(index) && drafts[index]) next.delete(drafts[index].id);
+      }
+      return next;
     });
   }
 
@@ -112,13 +184,16 @@ export default function WorkloadEditor() {
     if (drafts.length >= 50) return;
     invalidateEstimate();
     const id = nextDraftId(drafts);
+    expandDraft(id);
     setDrafts((current) => [...current, createDraft(id)]);
+    requestAnimationFrame(() => document.getElementById(`${id}-model-provider`)?.focus());
     setErrors({});
     setReview(null);
   }
 
   function removeDraft(id: string) {
     invalidateEstimate();
+    expandDraft(id);
     setDrafts((current) => current.length > 1 ? current.filter((draft) => draft.id !== id) : current);
     setErrors({});
     setReview(null);
@@ -128,6 +203,7 @@ export default function WorkloadEditor() {
     invalidateEstimate();
     setPreviousDrafts(drafts);
     setDrafts(extracted);
+    setCollapsedIds(new Set());
     setErrors({});
     setReview(null);
     requestAnimationFrame(() => document.getElementById("manual-workload-form")?.focus());
@@ -137,6 +213,7 @@ export default function WorkloadEditor() {
     const result = validateDrafts(drafts);
     if (!result.success) {
       setErrors(result.errors);
+      expandErrors(result.errors);
       requestAnimationFrame(() => document.getElementById("workload-errors")?.focus());
       return;
     }
@@ -147,18 +224,11 @@ export default function WorkloadEditor() {
   function loadExample() {
     invalidateEstimate();
     setPreviousDrafts(drafts);
-    const google = modelsForProvider("google").find((model) => model.size === "small");
-    const example: WorkloadDraft[] = [{
+    setDrafts([{
       ...createDraft("example-chat"), requests: "40000", inputTokens: "1200",
       outputTokens: "250", repeatedPrefixPercent: "60", batchPercent: "0",
-    }];
-    if (google) example.push({
-      ...createDraft("example-tagging"), provider: "google", model: google.id,
-      requests: "200000", inputTokens: "400", outputTokens: "40",
-      task: "classification-extraction", quality: "cheapest",
-      repeatedPrefixPercent: "25", batchPercent: "100",
-    });
-    setDrafts(example);
+    }]);
+    setCollapsedIds(new Set());
     setErrors({});
   }
 
@@ -172,6 +242,7 @@ export default function WorkloadEditor() {
     const result = validateDrafts(drafts);
     if (!result.success) {
       setErrors(result.errors);
+      expandErrors(result.errors);
       setReview(null);
       requestAnimationFrame(() => document.getElementById("workload-errors")?.focus());
       return;
@@ -238,6 +309,10 @@ export default function WorkloadEditor() {
 
   return (
     <div className="we-editor">
+      <details className="we-mobile-guide we-card">
+        <summary>Workspace guide</summary>
+        <GuideContent />
+      </details>
       <div className="we-entry-layout">
         <div className="we-entry-main">
           <div className="we-entry-toolbar">
@@ -245,10 +320,12 @@ export default function WorkloadEditor() {
             <button type="button" className="we-secondary" onClick={loadExample}>Load example</button>
           </div>
           <PlainEnglishIntake onApply={applyExtracted} />
+          <ModelDirectory />
           {previousDrafts && (
             <button type="button" className="we-text-button" onClick={() => {
               invalidateEstimate();
               setDrafts(previousDrafts);
+              setCollapsedIds(new Set(previousDrafts.slice(1).map((draft) => draft.id)));
               setPreviousDrafts(null);
               setErrors({});
               setReview(null);
@@ -265,7 +342,14 @@ export default function WorkloadEditor() {
                 <ul>
                   {Object.entries(errors).filter(([key]) => key !== "form").map(([key, message]) => {
                     const [index, field] = key.split(".");
-                    return <li key={key}>Workload {Number(index) + 1} · {message} <a href={`#${drafts[Number(index)]?.id}-${field}`}>Go to field</a></li>;
+                    const draftId = drafts[Number(index)]?.id;
+                    const target = `${draftId}-${field === "model" && drafts[Number(index)]?.provider === "custom"
+                      ? "customModel" : field === "provider" ? "model-provider" : field}`;
+                    return <li key={key}>Workload {Number(index) + 1} · {message} <a href={`#${target}`} onClick={(event) => {
+                      event.preventDefault();
+                      if (draftId) expandDraft(draftId);
+                      requestAnimationFrame(() => document.getElementById(target)?.focus());
+                    }}>Go to field</a></li>;
                   })}
                 </ul>
               </div>
@@ -274,43 +358,67 @@ export default function WorkloadEditor() {
               <fieldset className="we-card" key={draft.id}>
                 <legend>Workload {index + 1}</legend>
                 <div className="we-card-actions">
+                  <button type="button" className="we-text-button" aria-expanded={!collapsedIds.has(draft.id)}
+                    aria-controls={`${draft.id}-fields`} onClick={() => toggleDraft(draft.id)}>
+                    {collapsedIds.has(draft.id) ? "Expand" : "Collapse"}
+                  </button>
                   <button type="button" className="we-text-button" disabled={drafts.length === 1} onClick={() => removeDraft(draft.id)} aria-label={`Remove workload ${index + 1}`}>Remove</button>
                 </div>
+                {collapsedIds.has(draft.id) && <p className="we-collapsed-summary">
+                    {draft.provider === "custom" ? draft.model || "Custom model" : findPricedModel(draft.model)?.label ?? "Select a model"} · {draft.requests || "—"} requests/month
+                </p>}
+                <div id={`${draft.id}-fields`} hidden={collapsedIds.has(draft.id)}>
                 <div className="we-grid">
-                  <label className="we-field" htmlFor={`${draft.id}-provider`}>
-                    Provider
-                    {inferred(draft, "provider")}
-                    <select id={`${draft.id}-provider`} value={draft.provider} onChange={(event) => changeProvider(draft.id, providerSchema.parse(event.target.value))}>
-                      {providerSchema.options.map((provider) => <option key={provider} value={provider}>{providerLabels[provider]}</option>)}
-                    </select>
-                  </label>
-                  <label className="we-field" htmlFor={`${draft.id}-model`}>
-                    Model
-                    {inferred(draft, "model")}
-                    <select id={`${draft.id}-model`} value={draft.model} onChange={(event) => updateDraft(draft.id, { model: event.target.value })} aria-invalid={!!errorFor(index, "model")} aria-describedby={errorFor(index, "model") ? `error-${index}-model` : undefined}>
-                      {!modelsForProvider(draft.provider).some((model) => model.id === draft.model) && <option value={draft.model}>Select a model</option>}
-                      {modelsForProvider(draft.provider).map((model) => <option key={model.id} value={model.id}>{model.label}</option>)}
-                    </select>
-                    {fieldError(index, "model")}
-                  </label>
-                  <label className="we-field" htmlFor={`${draft.id}-task`}>
-                    Task type
-                    {inferred(draft, "task")}
+                  <ModelProviderPicker id={`${draft.id}-model`}
+                    provider={pickerProvider(draft)}
+                    providerInferred={!!draft.inferredFields?.includes("provider")}
+                    onProviderChange={(provider) => changeProvider(draft.id, provider)} />
+                  <label className="we-field we-task-field" htmlFor={`${draft.id}-task`}>
+                    <span className="we-field-title">Task type{inferred(draft, "task")}</span>
                     <select id={`${draft.id}-task`} value={draft.task} onChange={(event) => updateDraft(draft.id, { task: taskSchema.parse(event.target.value) })}>
                       {taskSchema.options.map((task) => <option key={task} value={task}>{taskLabels[task]}</option>)}
                     </select>
                   </label>
-                  <label className="we-field" htmlFor={`${draft.id}-quality`}>
-                    Quality requirement
-                    {inferred(draft, "quality")}
+                  <ModelPicker key={pickerProvider(draft)} id={`${draft.id}-model`}
+                    provider={pickerProvider(draft)}
+                    value={draft.provider === "custom" ? "__custom__" : findPricedModel(draft.model)?.provider === draft.provider ? draft.model : ""}
+                    modelInferred={!!draft.inferredFields?.includes("model")}
+                    error={draft.provider === "custom" ? undefined : errorFor(index, "model") || errorFor(index, "provider")}
+                    errorId={`error-${index}-model`}
+                    onChange={(modelId, customName) => changeModel(draft.id, modelId, pickerProvider(draft), customName)} />
+                  <label className="we-field we-quality-field" htmlFor={`${draft.id}-quality`}>
+                    <span className="we-field-title">Quality requirement{inferred(draft, "quality")}</span>
                     <select id={`${draft.id}-quality`} value={draft.quality} onChange={(event) => updateDraft(draft.id, { quality: qualitySchema.parse(event.target.value) })}>
                       {qualitySchema.options.map((quality) => <option key={quality} value={quality}>{qualityLabels[quality]}</option>)}
                     </select>
                   </label>
+                  {draft.provider === "custom" && (
+                    <div className="we-custom-model">
+                      <p>Enter the model name and your standard USD prices per million tokens. These prices will appear in a shared report.</p>
+                      {([
+                        ["customProvider", "Provider name", "e.g. Cohere"],
+                        ["customModel", "Model name or ID", "e.g. command-r"],
+                        ["customInputPrice", "Input price / 1M tokens (USD)", "0.00"],
+                        ["customOutputPrice", "Output price / 1M tokens (USD)", "0.00"],
+                      ] as const).filter(([field]) => field !== "customProvider" || !draft.customProviderChoice).map(([field, label, placeholder]) => {
+                        const key = field === "customModel" ? "model" : field;
+                        return <label className="we-field" key={field} htmlFor={`${draft.id}-${field}`}>
+                          {label}
+                          <input id={`${draft.id}-${field}`} type={field.includes("Price") ? "number" : "text"}
+                            min={field.includes("Price") ? 0 : undefined} step={field.includes("Price") ? "any" : undefined}
+                            maxLength={field === "customModel" ? 128 : field === "customProvider" ? 80 : undefined}
+                            placeholder={placeholder} value={field === "customModel" ? draft.model : draft[field] ?? ""}
+                            onChange={(event) => updateDraft(draft.id, { [key]: event.target.value })}
+                            aria-invalid={!!errorFor(index, key)}
+                            aria-describedby={errorFor(index, key) ? `error-${index}-${key}` : undefined} />
+                          {fieldError(index, key)}
+                        </label>;
+                      })}
+                    </div>
+                  )}
                   {numericFields.map((field) => (
                     <label className="we-field" key={field.key} htmlFor={`${draft.id}-${field.key}`}>
-                      {field.label}
-                      {inferred(draft, field.key)}
+                      <span className="we-field-title">{field.label}{inferred(draft, field.key)}</span>
                       <input
                         id={`${draft.id}-${field.key}`}
                         type="number"
@@ -325,6 +433,7 @@ export default function WorkloadEditor() {
                       {fieldError(index, field.key)}
                     </label>
                   ))}
+                </div>
                 </div>
               </fieldset>
             ))}
@@ -344,16 +453,7 @@ export default function WorkloadEditor() {
         </div>
       <aside className="we-guide" aria-label="Workspace guide">
         <p className="we-guide-kicker">WORKSPACE GUIDE</p>
-        <h2>From inputs to insights</h2>
-        <ol>
-          <li><strong>Describe</strong><span>Use plain English or enter each workload manually.</span></li>
-          <li><strong>Review</strong><span>Check models, token counts and any inferred fields.</span></li>
-          <li><strong>Compare</strong><span>Calculate savings and share a report when ready.</span></li>
-        </ol>
-        <div className="we-guide-note">
-          <strong>How estimates work</strong>
-          <p>Prices are in USD. Model quality, cache hits and commitment discounts are assumptions to validate.</p>
-        </div>
+        <GuideContent />
       </aside>
       </div>
       {review && <>

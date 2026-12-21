@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { modelPricing } from "../../data/model-pricing";
-import { providerSchema, qualitySchema, taskSchema } from "../validation/workload";
+import { catalogueProviderSchema as providerSchema, qualitySchema, taskSchema } from "../validation/workload";
 import {
   createDraft, draftFieldSchema, modelsForProvider,
   type DraftField, type WorkloadDraft,
@@ -83,7 +83,8 @@ export function intakeToDrafts(output: IntakeOutput): WorkloadDraft[] {
     }
     const requests = numeric("requests");
     const inputTokens = numeric("inputTokens");
-    const outputTokens = numeric("outputTokens");
+    const outputTokens = matchedModel?.inputOnly ? "0" : numeric("outputTokens");
+    if (matchedModel?.inputOnly && line.outputTokens !== 0) inferred.add("outputTokens");
     const repeatedPrefixPercent = numeric("repeatedPrefixPercent");
     const batchPercent = numeric("batchPercent");
     if (!line.task) inferred.add("task");

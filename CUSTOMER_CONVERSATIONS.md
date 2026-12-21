@@ -9,7 +9,7 @@ The three conversations below are based on discussions with developers. Their no
 **Participant** — Anonymous Participant A  
 **Role** — Student Developer  
 **Stage** — Early development and testing  
-**Monthly API Spend** — Approximately 20–40  
+**Monthly API Spend** — Approximately $20–40  
 **API Used** — Claude API  
 **Status** — Actual conversation, paraphrased  
 
@@ -61,7 +61,7 @@ These notes summarize the conversation in plain language.
 **Participant** — Anonymous Participant B  
 **Role** — Freelance Developer  
 **Stage** — Working on a paid AI application  
-**Monthly API Spend** — Approximately 150–200  
+**Monthly API Spend** — Approximately $150–200  
 **Use Case** — Discussion analysis and client feedback classification  
 **Status** — Actual conversation, paraphrased  
 

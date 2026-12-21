@@ -17,8 +17,10 @@ npm.cmd run dev
 Open http://localhost:3000/optimizer. Manual workload entry and the
 server-side estimate endpoint work without external accounts. The example
 button loads illustrative workloads and lets you restore your previous form.
-Estimates are calculated by `POST /api/estimate`; editing inputs clears
-outdated results.
+The landing page includes an interactive preview with illustrative workloads.
+The optimizer adapts to narrow screens and includes a collapsible workspace
+guide on smaller displays. Estimates are calculated by `POST /api/estimate`;
+editing inputs clears outdated results.
 
 Run checks with `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`
 and `npm.cmd run build`.
@@ -123,3 +125,23 @@ The report endpoint limits submissions to 5 per minute and 20 per UTC day
 per hashed IP, 3 per hashed email per UTC day, and 100 globally per UTC day.
 It requires a trusted Vercel client IP in production. If storage or limits
 cannot be checked, saving fails closed. Estimates remain available locally.
+
+### Model catalogue
+
+The optimizer groups the dated pricing catalogue by provider. Search by
+model, provider or tier. Open **Browse other model types** for published
+audio, image, quote-only and other listings whose costs require different
+units or account-specific prices. These listings cannot be used in the
+token estimate. Prices and availability should be reviewed regularly.
+
+Choose **Enter a model not listed…** in the model picker to estimate any
+provider's text-token model. Enter the provider, model ID and your standard
+USD input/output prices per million tokens. Use zero for a genuinely
+input-only output rate. These user-supplied values are included in shared
+reports. Custom models have no verified cache, batch or quality profile, so
+only their standard rates are used for the baseline. Catalogue alternatives
+remain estimates that need quality testing. Non-token billing is unsupported.
+
+The landing preview and results include an interactive cost-flow diagram.
+Its four steps use the calculated savings and show commitment separately.
+Motion can be paused, and the interface respects reduced-motion preferences.

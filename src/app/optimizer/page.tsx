@@ -11,12 +11,12 @@ export const metadata: Metadata = {
 export default function OptimizerPage() {
   return (
     <div className="we-page">
-      <WorkspaceHeader />
+      <WorkspaceHeader current="optimizer" />
       <main className="we-container">
         <div className="we-page-heading">
           <p className="we-eyebrow">LLM COST WORKSPACE</p>
           <h1>Describe your workload</h1>
-          <p>Turn your request volumes and token usage into an actionable cost comparison.</p>
+          <p>Enter your usage or describe it in plain English. Compare the estimated costs before you share a report.</p>
         </div>
         <WorkloadEditor />
       </main>

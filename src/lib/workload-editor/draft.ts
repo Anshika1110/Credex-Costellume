@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { modelPricing } from "../../data/model-pricing";
 import {
+  catalogueProviderSchema,
   providerSchema,
   qualitySchema,
   taskSchema,
@@ -16,6 +17,7 @@ export const providerLabels: Record<Provider, string> = {
   mistral: "Mistral",
   deepseek: "DeepSeek",
   groq: "Groq",
+  custom: "Custom provider",
 };
 
 export const taskLabels = {
@@ -52,9 +54,18 @@ const draftSchema = z.object({
   batchPercent: z.string(),
   inferredFields: z.array(draftFieldSchema).optional(),
   reviewed: z.boolean().optional(),
+  customProvider: z.string().optional(),
+  customProviderChoice: catalogueProviderSchema.optional(),
+  customInputPrice: z.string().optional(),
+  customOutputPrice: z.string().optional(),
 });
 
 export type WorkloadDraft = z.infer<typeof draftSchema>;
+
+// A manually priced model can still belong to a known provider.
+export function pickerProvider(draft: WorkloadDraft): Provider {
+  return draft.provider === "custom" ? draft.customProviderChoice ?? "custom" : draft.provider;
+}
 
 export function modelsForProvider(provider: Provider) {
   return modelPricing.filter((model) => model.provider === provider);
@@ -121,6 +132,11 @@ export function validateDrafts(drafts: WorkloadDraft[]): DraftValidation {
     outputTokens: numberFromInput(draft.outputTokens),
     repeatedPrefixPercent: numberFromInput(draft.repeatedPrefixPercent),
     batchPercent: numberFromInput(draft.batchPercent),
+    ...(draft.provider === "custom" ? { customPricing: {
+      providerName: draft.customProvider ?? "",
+      inputPerMillion: numberFromInput(draft.customInputPrice ?? ""),
+      outputPerMillion: numberFromInput(draft.customOutputPrice ?? ""),
+    } } : {}),
   }));
   const parsed = workloadsSchema.safeParse(values);
   const errors: Record<string, string> = {};
@@ -130,6 +146,16 @@ export function validateDrafts(drafts: WorkloadDraft[]): DraftValidation {
       const [index, field] = issue.path;
       if (typeof index !== "number" || typeof field !== "string") {
         errors.form = "Add at least one valid workload.";
+        continue;
+      }
+      if (field === "customPricing") {
+        const customField = {
+          providerName: "customProvider",
+          inputPerMillion: "customInputPrice",
+          outputPerMillion: "customOutputPrice",
+        }[String(issue.path[2])];
+        errors[`${index}.${customField ?? "customProvider"}`] =
+          "Enter a provider name and valid non-negative USD prices per million tokens.";
         continue;
       }
       const label = fieldLabels[field];
@@ -146,8 +172,15 @@ export function validateDrafts(drafts: WorkloadDraft[]): DraftValidation {
   }
 
   drafts.forEach((draft, index) => {
-    if (!modelsForProvider(draft.provider).some((model) => model.id === draft.model)) {
+    if (draft.provider === "custom") return;
+    const model = modelsForProvider(draft.provider).find((item) => item.id === draft.model);
+    if (!model) {
       errors[`${index}.model`] = "Select a model from the chosen provider.";
+    } else if (model.inputOnly && numberFromInput(draft.outputTokens) !== 0) {
+      errors[`${index}.outputTokens`] = "Input-only models require zero output tokens.";
+    } else if (model.contextWindowTokens !== undefined &&
+      numberFromInput(draft.inputTokens) + numberFromInput(draft.outputTokens) > model.contextWindowTokens) {
+      errors[`${index}.inputTokens`] = `Input and output together must fit within ${model.contextWindowTokens} tokens.`;
     }
   });
 

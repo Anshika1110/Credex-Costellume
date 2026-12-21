@@ -64,10 +64,22 @@ try {
   await waitUntilReady();
   const home = await fetch(origin);
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /See where your AI budget goes/);
+  const homeHtml = await home.text();
+  const heading = homeHtml.match(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/)?.[1]?.replace(/<[^>]*>/g, "");
+  assert.equal(heading, "See where your AI budget goes.");
+  assert.match(homeHtml, /Interactive savings preview/);
+  assert.match(homeHtml, /Ticket tagging/);
   const editor = await fetch(`${origin}/optimizer`);
   assert.equal(editor.status, 200);
-  assert.match(await editor.text(), /Describe your workload/);
+  const editorHtml = await editor.text();
+  assert.match(editorHtml, /Describe your workload/);
+  assert.match(editorHtml, /id="initial-model-provider"/);
+  assert.match(editorHtml, /<input[^>]*id="initial-model"[^>]*role="combobox"/);
+  const modelList = editorHtml.match(/<ul[^>]*id="initial-model-listbox"[^>]*>([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(modelList);
+  assert.match(modelList, /GPT-6.3 Astra/);
+  assert.doesNotMatch(modelList, /Claude Fable/);
+  assert.doesNotMatch(homeHtml, /Pause motion/);
 
   const response = await estimate({ workloads: [workload] });
   assert.equal(response.status, 200);
