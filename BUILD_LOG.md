@@ -59,3 +59,15 @@ if (-not (Select-String -Path BUILD_LOG.md -Pattern '^## Day 3\b' -Quiet)) {
 **Stuck on:** DeepSeek lacks a verified third priced tier.
 
 **Tomorrow:** Verify CI, deployment and remaining submission requirements.
+
+## Day 5 — 2026-12-21
+
+**Hours worked:** 3–4
+
+**Shipped today:** Improved the optimizer interface, validated server-side estimates, fixed currency formatting and added production smoke tests to CI.
+
+**Learned:** Production smoke tests catch integration issues beyond unit tests.
+
+**Stuck on:** No remaining local test blockers. Deployment verification is pending.
+
+**Tomorrow:** Verify CI and deployment, complete the final assignment review and prepare submission.

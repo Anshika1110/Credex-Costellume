@@ -6,6 +6,7 @@ import OptimizationResults from "@/components/optimization-results";
 import WorkspaceHeader from "@/components/workspace-header";
 import { readPublicReport } from "@/lib/reports/read";
 import { appOrigin } from "@/lib/reports/server";
+import { formatUsd } from "@/lib/format/currency";
 import "@/app/optimizer/optimizer.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -14,8 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const result = await readPublicReport(slug);
   if (result.status !== "found") return { title: "Report unavailable | Costellume", robots: { index: false } };
-  const savings = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 })
-    .format(result.snapshot.estimate.monthlySavings);
+  const savings = formatUsd(result.snapshot.estimate.monthlySavings);
   const title = savings + " estimated monthly savings | Costellume";
   const description = "Explore a shared LLM cost estimate and its model, caching and routing opportunities.";
   const origin = appOrigin(process.env);

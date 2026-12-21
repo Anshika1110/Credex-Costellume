@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { readPublicReport } from "@/lib/reports/read";
+import { formatUsd } from "@/lib/format/currency";
 
 export const alt = "Costellume shared LLM cost report";
 export const size = { width: 1200, height: 630 };
@@ -9,9 +10,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { slug } = await params;
   const result = await readPublicReport(slug);
   if (result.status !== "found") return new Response("Report unavailable", { status: 404 });
-  const savings = new Intl.NumberFormat("en-US", {
-    style: "currency", currency: "USD", maximumFractionDigits: 2,
-  }).format(result.snapshot.estimate.monthlySavings);
+  const savings = formatUsd(result.snapshot.estimate.monthlySavings);
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column",
       justifyContent: "center", padding: 72, background: "#f0f5f1", color: "#14251f",

@@ -178,3 +178,18 @@ Run `npm test -- src/lib/estimate src/lib/http`.
 | Accepts the actual loopback host when Next normalizes the URL | Checks local development |
 | Rejects different hosts, schemes and malformed origins | Checks origin isolation |
 | Accepts HTTPS termination on Vercel only | Checks trusted proxy handling |
+
+## Production smoke check
+
+Run `npm run build` followed by `npm run smoke`. The check starts the
+production server on a temporary loopback port, verifies the landing page
+and optimizer, submits a deterministic estimate, and checks invalid input
+and cross-origin rejection. It shuts down the server afterward and makes
+no paid API calls. GitHub Actions runs it after the production build.
+
+### `src/lib/format/currency.test.ts`
+
+| Test | Coverage |
+|---|---|
+| Rounds estimates to cents without changing the underlying value | Formats USD for display |
+| Shows positive amounts below one cent without implying they are zero | Preserves the distinction from zero |
