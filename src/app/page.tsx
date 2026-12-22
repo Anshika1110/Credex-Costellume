@@ -11,7 +11,7 @@ import "./landing.css";
 
 const steps = [
   {
-    title: "Describe your workload",
+    title: "Map your AI usage",
     text: "Enter your models and usage, or describe the work in plain English.",
     path: "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-4 3v-3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z M7 10h10M7 14h6",
   },
@@ -49,7 +49,11 @@ export default function Home() {
               </Link>
               <a className="cs-button cs-button-secondary" href="#sample-report">Explore sample</a>
             </div>
-            <p className="cs-hero-note"><span aria-hidden="true">✓</span> Free to explore · No account needed</p>
+            <p className="cs-hero-note"><span aria-hidden="true">✓</span> Compare models · Estimate savings</p>
+            <ProviderTicker providers={catalogueProviderSchema.options.map((provider) => ({
+              name: providerLabels[provider],
+              count: modelPricing.filter((model) => model.provider === provider).length,
+            }))} />
           </div>
           <LandingPreview examples={examples} />
         </section>
@@ -59,10 +63,6 @@ export default function Home() {
           <div><strong>{new Set(modelPricing.map((model) => model.provider)).size}</strong><span>providers</span></div>
           <div><strong>0</strong><span>sign-ups to estimate</span></div>
         </div>
-        <ProviderTicker providers={catalogueProviderSchema.options.map((provider) => ({
-          name: providerLabels[provider],
-          count: modelPricing.filter((model) => model.provider === provider).length,
-        }))} />
 
         <section className="cs-section" id="how-it-works">
           <div className="cs-section-heading">

@@ -6,16 +6,16 @@ See where your AI budget goes.
 
 ## Subheadline
 
-Understand your LLM API spending, compare model alternatives,
-and discover potential savings for your workload.
+Turn your API usage into a clear cost comparison. Explore cheaper models,
+caching and batch options for the work you already run.
 
 ## Primary CTA
 
-Analyze my workload
+Build a cost estimate
 
 ## Secondary CTA
 
-Explore sample report
+Explore sample
 
 ## Social Proof
 

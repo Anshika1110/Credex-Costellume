@@ -1,6 +1,6 @@
 import { levers, type Lever, type OptimisationReport } from "@/lib/cost-engine/optimizer";
 import { formatUsd } from "@/lib/format/currency";
-import CostFlow from "@/components/cost-flow";
+import SavingsStepExplorer from "@/components/savings-step-explorer";
 
 const labels: Record<Lever, string> = {
   downgrade: "Model change",
@@ -33,7 +33,7 @@ export default function OptimizationResults({ report, publicView = false }: { re
       <p className="we-result-highlight">
         Estimated monthly savings {formatUsd(report.monthlySavings)}, with a 20% commitment discount assumed where applicable.
       </p>
-      <div className="we-flow-wrap"><CostFlow currentCost={report.currentCost} savings={report.savings} /></div>
+      <div className="we-flow-wrap"><SavingsStepExplorer currentCost={report.currentCost} savings={report.savings} /></div>
       {!publicView && report.monthlySavings > 1000 && (
         <p className="we-notice">
           <strong>Meterline opportunity</strong> — Committed capacity could add {formatUsd(report.savings.committed)} in monthly savings.

@@ -124,10 +124,21 @@ function sumPlan(segments: Segment[], line: Workload, cache: boolean, batch: boo
   }, 0);
 }
 
+function fitsContext(model: ModelPricing, line: Workload): boolean {
+  return model.contextWindowTokens === undefined ||
+    line.inputTokens + line.outputTokens <= model.contextWindowTokens;
+}
+
+function lowerCost(previous: number, candidate: number): number {
+  // Equivalent calculations can differ by a few floating-point units.
+  const tolerance = Number.EPSILON * Math.max(Math.abs(previous), Math.abs(candidate)) * 8;
+  return previous - candidate <= tolerance ? previous : candidate;
+}
+
 function eligibleModels(line: Workload, catalogue: ModelPricing[]): ModelPricing[] {
   // Limit recommendations to a conservative shared context size until per-model limits are recorded.
   return catalogue.filter((model) =>
-    !model.availability && !model.specialty &&
+    !model.availability && !model.specialty && !model.inputOnly && fitsContext(model, line) &&
     line.inputTokens <= ALTERNATIVE_INPUT_LIMIT &&
     meetsTier(model, line.task, line.quality) &&
     !!ratesFor(model, line.inputTokens, false),
@@ -146,8 +157,7 @@ export function optimiseLine(line: Workload, catalogue: ModelPricing[] = modelPr
   } : catalogue.find((model) => model.id === validated.model && model.provider === validated.provider);
   if (!current) throw new RangeError("The current model is not in the pricing catalogue.");
 
-  if (current.contextWindowTokens !== undefined &&
-      validated.inputTokens + validated.outputTokens > current.contextWindowTokens) {
+  if (!fitsContext(current, validated)) {
     throw new RangeError("The token counts exceed this model's context window.");
   }
   if (current.inputOnly && validated.outputTokens !== 0) {
@@ -167,7 +177,8 @@ export function optimiseLine(line: Workload, catalogue: ModelPricing[] = modelPr
     meetsTier(selected, validated.task, validated.quality) &&
     validated.inputTokens <= ALTERNATIVE_INPUT_LIMIT) {
     const small = catalogue
-      .filter((model) => !model.availability && !model.specialty && model.size === "small" && model.id !== selected.id &&
+      .filter((model) => !model.availability && !model.specialty && !model.inputOnly &&
+        fitsContext(model, validated) && model.size === "small" && model.id !== selected.id &&
         !!ratesFor(model, validated.inputTokens, false))
       .map((model) => ({ model, cost: standardCost(model, validated, 1) }))
       .sort((a, b) => a.cost - b.cost || a.model.id.localeCompare(b.model.id))[0];
@@ -180,9 +191,9 @@ export function optimiseLine(line: Workload, catalogue: ModelPricing[] = modelPr
     }
   }
 
-  const routedCost = sumPlan(segments, validated, false, false);
-  const cachedCost = sumPlan(segments, validated, true, false);
-  const batchCost = Math.min(cachedCost, sumPlan(segments, validated, true, true));
+  const routedCost = routedModel ? lowerCost(selectedCost, sumPlan(segments, validated, false, false)) : selectedCost;
+  const cachedCost = lowerCost(routedCost, sumPlan(segments, validated, true, false));
+  const batchCost = lowerCost(cachedCost, sumPlan(segments, validated, true, true));
   if (![currentCost, selectedCost, routedCost, cachedCost, batchCost].every(Number.isFinite)) {
     throw new RangeError("Cost exceeds the supported range.");
   }

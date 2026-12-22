@@ -231,6 +231,21 @@
 .cs-facts > div + div { border-left: 1px solid var(--cs-line); }
 .cs-facts strong { color: var(--cs-primary); font-size: 25px; line-height: 1; }
 .cs-ticker { width: min(1240px, calc(100% - 64px)); margin: 16px auto 0; }
+.cs-hero-copy .cs-ticker {
+  width: 100%;
+  margin: 22px 0 0;
+  padding: 10px 12px 0;
+  background: #ffffffbf;
+  border: 1px solid var(--cost-line);
+  border-radius: 13px;
+}
+.cs-hero-copy .cs-ticker-heading { margin-bottom: 0; }
+.cs-hero-copy .cs-ticker-window { border: 0; }
+.cs-hero-copy .cs-ticker-group {
+  min-width: 0;
+  justify-content: flex-start;
+  padding: 8px 10px 10px 0;
+}
 .cs-ticker-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
 .cs-ticker-heading > span { font-size: 11px; letter-spacing: .12em; font-weight: 750; color: var(--cost-primary); }
 .cs-ticker-window { overflow: hidden; border-block: 1px solid var(--cs-line); }
@@ -259,7 +274,7 @@
   .cs-ticker-group[aria-hidden="true"] { display: none; }
   .cs-ticker-window { overflow: visible; }
 }
-.cs-section { padding-block: clamp(40px, 5vw, 72px); scroll-margin-top: 80px; }
+.cs-section { padding-block: clamp(40px, 5vw, 72px); }
 .cs-section + .cs-section { padding-top: 0; }
 .cs-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 22px; }
 .cs-section-heading .cs-eyebrow, .cs-sample .cs-eyebrow { margin-bottom: 8px; }

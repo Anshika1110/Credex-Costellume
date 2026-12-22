@@ -6,7 +6,7 @@ The three conversations below are based on discussions with developers. Their no
 
 ## Conversation 1 — Student Developer
 
-**Participant** — Anonymous Participant A  
+**Participant** —  Participant S.J.  
 **Role** — Student Developer  
 **Stage** — Early development and testing  
 **Monthly API Spend** — Approximately $20–40  
@@ -58,7 +58,7 @@ These notes summarize the conversation in plain language.
 
 ## Conversation 2 — Freelance Developer
 
-**Participant** — Anonymous Participant B  
+**Participant** — Participant K.T. 
 **Role** — Freelance Developer  
 **Stage** — Working on a paid AI application  
 **Monthly API Spend** — Approximately $150–200  
@@ -115,17 +115,19 @@ These notes summarize the conversation in plain language.
 
 ## Conversation 3 — Startup Founder and Freelance Developer
 
-**Participant** — CEO and Founder, Garud Veda  
+**Participant** — Participant S.T.
+
 **Role** — Startup Founder and Freelance Developer  
 **Stage** — Startup product development  
 **APIs Used** — Gemini and Claude  
 **Monthly API Spend** — Approximately $25–60, depending on usage  
 **Status** — Actual conversation, paraphrased  
-**Consent** — Participant permitted sharing the conversation recording  
+**Consent** — Participant permitted documentation
+
 
 ### Background
 
-The participant is a freelance developer and the founder of Garud Veda. He has worked on AI automation projects for companies and is also developing a startup that uses LLM chains for product development.
+The participant is a freelance developer and startup founder. He has worked on AI automation projects for companies and is also developing a startup that uses LLM chains for product development.
 
 He currently uses the Gemini API for documentation-related tasks and has experience working with Claude.
 
@@ -223,9 +225,10 @@ These ideas remain hypotheses until validated through further customer conversat
 - Actual conversations documented — 3
 - Unvalidated ideas — Listed separately above
 - Documentation permission — Received for actual participants
+
 ### Interview Quotes and Findings
 
-The following statements were recalled by the interviewer. English translations are provided for readability. Exact wording has not been checked against the recordings.
+The interviewer has verified direct quotes from all three participants. The recalled statements below still need to be matched to participants A, B or C and checked for exact wording before they can be presented as direct quotes. English translations are provided for readability.
 
 #### 1. Document Processing Costs
 

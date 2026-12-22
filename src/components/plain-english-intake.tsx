@@ -49,11 +49,11 @@ export default function PlainEnglishIntake({ onApply }: { onApply: (drafts: Work
 
   return (
     <section className="we-intake we-card" aria-labelledby="intake-title">
-      <h2 id="intake-title">Describe your workload in plain English</h2>
+      <h2 id="intake-title">Tell us about your AI usage</h2>
       <p>Optional. Your description is sent to OpenAI when you request extraction. Avoid secrets or personal data.</p>
       <form onSubmit={extract}>
         <label className="we-field" htmlFor="intake-description">
-          Workload description
+          Describe your use cases
           <textarea
             id="intake-description"
             value={description}

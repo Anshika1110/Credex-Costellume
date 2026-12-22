@@ -4,8 +4,8 @@ import WorkspaceHeader from "@/components/workspace-header";
 import "./optimizer.css";
 
 export const metadata: Metadata = {
-  title: "Workload editor | Costellume",
-  description: "Describe your LLM workloads for a Costellume cost analysis.",
+  title: "Build a cost estimate | Costellume",
+  description: "Map your AI usage and compare estimated LLM costs with Costellume.",
 };
 
 export default function OptimizerPage() {
@@ -15,7 +15,7 @@ export default function OptimizerPage() {
       <main className="we-container">
         <div className="we-page-heading">
           <p className="we-eyebrow">LLM COST WORKSPACE</p>
-          <h1>Describe your workload</h1>
+          <h1>Build a cost estimate</h1>
           <p>Enter your usage or describe it in plain English. Compare the estimated costs before you share a report.</p>
         </div>
         <WorkloadEditor />

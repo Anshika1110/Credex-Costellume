@@ -211,3 +211,17 @@ no paid API calls. GitHub Actions runs it after the production build.
 Tests cover unique IDs and provider coverage, pricing metadata, input-only
 estimates, context limits, restricted models, and listings with other billing
 types. Intake tests check that input-only models use zero output tokens.
+
+## Additional release coverage
+
+Run any file below with `npm test -- <file>`.
+
+| File | Coverage |
+|---|---|
+| `src/data/expanded-models.test.ts` | Provider coverage, restricted and input-only entries, and non-token listings |
+| `src/lib/cost-engine/custom-model.test.ts` | User-supplied rates, validation, estimate API and saved snapshots |
+| `src/lib/cost-engine/specialty.test.ts` | Input-only models and current-model context limits |
+| `src/lib/cost-engine/context-limits.test.ts` | Alternative and routed models must fit the request context, including the exact boundary |
+| `src/lib/cost-engine/savings-steps.test.ts` | Step amounts, zero-cost estimates and final cost consistency |
+| `src/lib/workload-editor/model-options.test.ts` | Provider filtering, search and keyboard navigation |
+| `src/lib/theme/palette.test.ts` | Ocean Blue text contrast for the tested token pairs |

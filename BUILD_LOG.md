@@ -1,8 +1,8 @@
 ## Day 1 — 2026-12-17
 
-Hours worked:6-7
+**Hours worked:** 6–7
 
-Shipped today: Set up Costellume with Next.js, TypeScript and
+**Shipped today:** Set up Costellume with Next.js, TypeScript and
 Tailwind CSS. Built the landing page, monthly cost calculation,
 workload validation and automated tests. Configured GitHub Actions
 and deployed the initial landing page to Vercel. Began the model
@@ -19,7 +19,7 @@ cost optimization engine.
 
 ## Day 2 — 2026-12-18
 
-**Hours worked:** [Enter actual hours]
+**Hours worked:** 6–7
 
 **Shipped today:** Built the workload editor, deterministic cost optimizer,
 AI intake, shareable reports, Supabase storage and Resend integration.
@@ -32,9 +32,6 @@ before report saving and email sending worked.
 
 **Tomorrow:** Verify pricing coverage and improve production readiness.
 
-if (-not (Select-String -Path BUILD_LOG.md -Pattern '^## Day 3\b' -Quiet)) {
-@'
-
 ## Day 3 — 2026-12-19
 
 **Hours worked:** 5–6
@@ -46,8 +43,7 @@ if (-not (Select-String -Path BUILD_LOG.md -Pattern '^## Day 3\b' -Quiet)) {
 **Stuck on:** Limited publicly priced tiers for DeepSeek and Groq.
 
 **Tomorrow:** Verify remaining submission requirements and deployment.
-'@ | Add-Content BUILD_LOG.md -Encoding utf8
-}
+
 ## Day 4 — 2026-12-20
 
 **Hours worked:** 4
@@ -71,3 +67,15 @@ if (-not (Select-String -Path BUILD_LOG.md -Pattern '^## Day 3\b' -Quiet)) {
 **Stuck on:** No remaining local test blockers. Deployment verification is pending.
 
 **Tomorrow:** Verify CI and deployment, complete the final assignment review and prepare submission.
+
+## Day 6 — 2026-12-22
+
+**Hours worked:** 5
+
+**Shipped today:** Prepared the provider reel placement, C monogram and Step Explorer for calculated and shared reports. Added context-limit checks and a release checklist.
+
+**Learned:** Model recommendations need to respect context limits as well as pricing.
+
+**Stuck on:** Mobile Lighthouse scores and the latest production revision still need verification.
+
+**Tomorrow:** Verify the deployed revision and mobile scores, review interview quote attribution and submit the project.

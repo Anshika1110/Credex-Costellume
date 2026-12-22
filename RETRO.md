@@ -82,6 +82,11 @@ I also checked test output and the deployed report flow myself. I kept
 secrets out of the repository and reviewed the visible errors before
 changing production settings.
 
+When a patch failed its normal check, I also used `git apply --reverse --check`
+to see whether the change was already present. I reviewed the staged diff and
+checked the branch status after pushing. Those checks helped me distinguish
+an applied change from work that still needed to be committed.
+
 ## 5. Self-assessment
 
 These ratings are suggested starting points for my own review. The project

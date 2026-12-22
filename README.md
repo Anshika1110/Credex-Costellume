@@ -142,6 +142,9 @@ reports. Custom models have no verified cache, batch or quality profile, so
 only their standard rates are used for the baseline. Catalogue alternatives
 remain estimates that need quality testing. Non-token billing is unsupported.
 
-The landing preview and results include an interactive cost-flow diagram.
-Its four steps use the calculated savings and show commitment separately.
-Motion can be paused, and the interface respects reduced-motion preferences.
+The landing preview includes an animated cost-flow diagram. Calculated and
+shared reports use Step Explorer to show the cost before and after each of
+the five savings steps. Both respect reduced-motion preferences.
+
+Before submitting, use [the release checklist](docs/RELEASE_CHECKLIST.md) to
+verify the deployed revision, CI, mobile Lighthouse scores and build log.

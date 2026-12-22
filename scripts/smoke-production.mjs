@@ -68,11 +68,17 @@ try {
   const heading = homeHtml.match(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/)?.[1]?.replace(/<[^>]*>/g, "");
   assert.equal(heading, "See where your AI budget goes.");
   assert.match(homeHtml, /Interactive savings preview/);
+  assert.equal((homeHtml.match(/<section class="cs-ticker"/g) ?? []).length, 1);
+  assert.ok(homeHtml.indexOf('<section class="cs-ticker"') < homeHtml.indexOf('aria-label="Interactive savings preview"'));
   assert.match(homeHtml, /Ticket tagging/);
+  assert.match(homeHtml, /href="#how-it-works"/);
+  assert.match(homeHtml, /id="how-it-works"/);
   const editor = await fetch(`${origin}/optimizer`);
   assert.equal(editor.status, 200);
   const editorHtml = await editor.text();
-  assert.match(editorHtml, /Describe your workload/);
+  assert.match(editorHtml, /<h1>Build a cost estimate<\/h1>/);
+  assert.match(editorHtml, /Tell us about your AI usage/);
+  assert.match(editorHtml, /href="\/#how-it-works"/);
   assert.match(editorHtml, /id="initial-model-provider"/);
   assert.match(editorHtml, /<input[^>]*id="initial-model"[^>]*role="combobox"/);
   const modelList = editorHtml.match(/<ul[^>]*id="initial-model-listbox"[^>]*>([\s\S]*?)<\/ul>/)?.[1];
